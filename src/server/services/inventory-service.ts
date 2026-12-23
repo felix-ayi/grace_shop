@@ -41,7 +41,7 @@ export async function performInventory(actor:AuthenticatedUser,input:unknown){
   let changedCount=0;let totalVariance=new Decimal(0);
   const ordered=[...parsed.data.items].sort((a,b)=>a.productId.localeCompare(b.productId));
   for(const item of ordered){
-   await tx.$queryRaw\`SELECT "id" FROM "Product" WHERE "id" = \${item.productId}::uuid FOR UPDATE\`;
+   await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${item.productId}::uuid FOR UPDATE`;
    const product=await tx.product.findUnique({where:{id:item.productId}});
    if(!product||!product.isActive||product.archivedAt)throw new Error("Un produit de l’inventaire est introuvable ou archivé.");
    const systemQuantity=product.quantityOnHand;
