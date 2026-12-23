@@ -2,7 +2,7 @@
 import { useState,type FormEvent } from "react";
 import { formatQuantity,formatXof } from "@/lib/format";
 type Closing={id:string;status:"CLOSED"|"CORRECTED";businessDate:Date|string;salesTotal:string;transactionCount:number;quantitySold:string;cashTotal:string;tmoneyTotal:string;floozTotal:string;expenseTotal:string;expectedCash:string;countedCash:string;variance:string;closedBy:string;closedAt:Date|string;correctionReason:string|null;correctedBy:string|null}|null;
-type Data={salesTotal:string;transactionCount:number;quantitySold:string;cashTotal:string;tmoneyTotal:string;floozTotal:string;expenseTotal:string;expectedCash:string;closing:Closing};
+type Data={salesTotal:string;transactionCount:number;quantitySold:string;cashTotal:string;tmoneyTotal:string;floozTotal:string;expenseTotal:string;refundTotal:string;expectedCash:string;closing:Closing};
 export default function DailyClosingClient({date,initial}:{date:string;initial:Data}){
  const [countedCash,setCountedCash]=useState(initial.closing?.countedCash??initial.expectedCash);
  const [reason,setReason]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [success,setSuccess]=useState("");
@@ -15,7 +15,7 @@ export default function DailyClosingClient({date,initial}:{date:string;initial:D
  return <div className="daily-closing-page">
   <section className="catalog-heading"><div><p className="eyebrow">Contrôle de fin de journée</p><h1>Clôture journalière</h1><p className="catalog-count">Consolidation de toutes les ventes, dépenses et opérations de la journée.</p></div></section>
   <section className="stock-operation-panel daily-date-filter"><label>Journée à contrôler<input type="date" value={date} onChange={e=>window.location.assign("/app/closing?date="+e.target.value)}/></label><span>{closing?closing.status==="CORRECTED"?"Clôture corrigée":"Journée clôturée":"Journée non clôturée"}</span></section>
-  <section className="report-kpis"><article><span>Ventes brutes</span><strong>{formatXof(initial.salesTotal)}</strong></article><article><span>Transactions</span><strong>{initial.transactionCount}</strong></article><article><span>Articles vendus</span><strong>{formatQuantity(initial.quantitySold)}</strong></article><article><span>Dépenses</span><strong>{formatXof(initial.expenseTotal)}</strong></article></section>
+  <section className="report-kpis"><article><span>Ventes brutes</span><strong>{formatXof(initial.salesTotal)}</strong></article><article><span>Transactions</span><strong>{initial.transactionCount}</strong></article><article><span>Articles vendus</span><strong>{formatQuantity(initial.quantitySold)}</strong></article><article><span>Dépenses</span><strong>{formatXof(initial.expenseTotal)}</strong></article><article><span>Remboursements</span><strong>{formatXof(initial.refundTotal)}</strong></article></section>
   <section className="stock-table-panel"><div className="stock-panel-heading"><div><p className="eyebrow">Répartition des encaissements</p><h2>Modes de paiement</h2></div></div>
    <div className="daily-payment-grid"><div><span>Espèces encaissées</span><strong>{formatXof(initial.cashTotal)}</strong></div><div><span>TMoney</span><strong>{formatXof(initial.tmoneyTotal)}</strong></div><div><span>Flooz</span><strong>{formatXof(initial.floozTotal)}</strong></div><div><span>Espèces théoriques après dépenses et remboursements</span><strong>{formatXof(initial.expectedCash)}</strong></div></div>
   </section>
