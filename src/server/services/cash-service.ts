@@ -41,6 +41,11 @@ export async function openCashSession(actor: AuthenticatedUser, openingFloatInpu
     throw new Error("Le fond de caisse doit être un montant entier positif ou nul.");
   }
   return transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
+    const now = new Date();
+    const businessDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const closedDay = await tx.dailyClosing.findUnique({ where: { businessDate }, select: { id: true } });
+    if (closedDay) throw new Error("La journée est clôturée. Vous ne pouvez plus ouvrir de session.");
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${actor.id})::bigint)`;
     const existing = await tx.cashSession.findFirst({
       where: { openedById: actor.id, status: "OPEN" },
@@ -71,6 +76,7 @@ export async function closeCashSession(actor: AuthenticatedUser, input: unknown)
   }
   const reason = typeof value.reason === "string" ? value.reason.trim() : "";
   return transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
     await tx.$queryRaw`SELECT "id" FROM "CashSession" WHERE "id" = ${sessionId}::uuid FOR UPDATE`;
     const session = await tx.cashSession.findFirst({
       where: { id: sessionId, openedById: actor.id, status: "OPEN" },
