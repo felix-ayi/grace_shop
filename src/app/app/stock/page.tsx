@@ -19,6 +19,7 @@ export default function StockPage({ searchParams }: StockPageProps) {
           <a href="/app">Tableau de bord</a>
           <a href="/app/products">Produits</a>
           <a href="/app/stock" aria-current="page">Stock</a>
+          <a href="/app/sales">Caisse</a>
         </nav>
         <form action="/api/auth/logout" method="post">
           <button className="app-logout" type="submit"><LogOut size={17} aria-hidden="true" />Déconnexion</button>
