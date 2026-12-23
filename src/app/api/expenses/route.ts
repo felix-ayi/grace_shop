@@ -26,6 +26,6 @@ function apiError(error: unknown) {
     if (error.name === "AuthorizationDeniedError") return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   }
   const message = error instanceof Error ? error.message : "Impossible de traiter la dépense.";
-  const status = /invalide|introuvable|supérieur|obligatoire/i.test(message) ? 400 : 500;
+  const status = /invalide|introuvable|supérieur|obligatoire|clôturée/i.test(message) ? 400 : 500;
   return NextResponse.json({ error: message }, { status });
 }
