@@ -88,7 +88,10 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
       products.push({ product, quantity });
     }
 
-    const subtotal = products.reduce((sum, item) => sum.plus(item.product.salePrice.mul(item.quantity)), new Decimal(0));
+    const lineSubtotals = products.map(({ product, quantity }) =>
+      product.salePrice.mul(quantity).toDecimalPlaces(0, Decimal.ROUND_HALF_UP),
+    );
+    const subtotal = lineSubtotals.reduce((sum, line) => sum.plus(line), new Decimal(0));
     const discount = decimal(parsed.data.discountAmount);
     if (discount.isNegative() || discount.gt(subtotal)) throw new Error("Remise supérieure au montant du panier.");
 
@@ -131,14 +134,12 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
     });
 
     let remainingDiscount = discount;
-    let processedSubtotal = new Decimal(0);
     for (let index = 0; index < products.length; index += 1) {
       const { product, quantity } = products[index];
-      const lineSubtotal = product.salePrice.mul(quantity).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
-      processedSubtotal = processedSubtotal.plus(lineSubtotal);
+      const lineSubtotal = lineSubtotals[index];
       const lineDiscount = index === products.length - 1
         ? remainingDiscount
-        : (subtotal.isZero() ? new Decimal(0) : discount.mul(lineSubtotal).div(subtotal).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).clamp(0, remainingDiscount));
+        : (subtotal.isZero() ? new Decimal(0) : Decimal.min(discount.mul(lineSubtotal).div(subtotal).toDecimalPlaces(0, Decimal.ROUND_HALF_UP), remainingDiscount));
       remainingDiscount = remainingDiscount.minus(lineDiscount);
       const lineTotal = lineSubtotal.minus(lineDiscount);
       const before = product.quantityOnHand;
