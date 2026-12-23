@@ -2,12 +2,12 @@ import { z } from "zod";
 
 const quantity = z.union([z.string(), z.number()])
   .transform((value) => String(value).trim().replace(",", "."))
-  .refine((value) => /^\\d+(?:\\.\\d{1,3})?$/.test(value), "Quantité invalide.")
+  .refine((value) => /^\d+(?:\.\d{1,3})?$/.test(value), "Quantité invalide.")
   .refine((value) => Number(value) > 0, "La quantité doit être supérieure à zéro.");
 
 const unitCost = z.union([z.string(), z.number()])
-  .transform((value) => String(value).trim().replace(",", "."))
-  .refine((value) => /^\\d+(?:\\.\\d{1,2})?$/.test(value), "Coût unitaire invalide.");
+  .transform((value) => String(value).trim())
+  .refine((value) => /^\d+$/.test(value), "Le coût unitaire doit être un montant entier en FCFA.");
 
 export const stockReceiptSchema = z.object({
   reason: z.string().trim().max(500).optional(),
