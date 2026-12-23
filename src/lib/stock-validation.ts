@@ -35,6 +35,10 @@ export const stockAdjustmentSchema = z.object({
   direction: z.enum(["INCREASE", "DECREASE"]),
   type: z.enum(["LOSS", "DAMAGED", "ADJUSTMENT"]),
   reason: z.string().trim().min(3, "Un motif détaillé est obligatoire.").max(500),
+}).superRefine((data, context) => {
+  if (data.direction === "INCREASE" && data.type !== "ADJUSTMENT") {
+    context.addIssue({ code: "custom", path: ["type"], message: "Une perte ou un produit endommagé doit diminuer le stock." });
+  }
 });
 
 export type StockReceiptInput = z.infer<typeof stockReceiptSchema>;
