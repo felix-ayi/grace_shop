@@ -16,7 +16,7 @@ export const stockReceiptSchema = z.object({
   items: z.array(z.object({
     productId: z.string().uuid("Produit invalide."),
     quantity: quantitySchema,
-    unitCost: moneySchema.optional().default("0"),
+    unitCost: moneySchema.optional(),
   })).min(1, "Ajoutez au moins un produit.").max(100, "Une réception ne peut pas dépasser 100 lignes."),
 }).superRefine((data, context) => {
   const ids = data.items.map((item) => item.productId);
