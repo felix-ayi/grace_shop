@@ -21,7 +21,7 @@ export async function listExpenses(limit = 100) {
     expenses: expenses.map((expense) => ({
       id: expense.id, label: expense.label, amount: expense.amount.toString(),
       expenseDate: expense.expenseDate, description: expense.description,
-      category: expense.category.name, createdBy: expense.createdBy.fullName,
+      category: expense.category.name, paymentMethod: expense.paymentMethod, createdBy: expense.createdBy.fullName,
     })),
   };
 }
@@ -42,6 +42,7 @@ export async function createExpense(actor: AuthenticatedUser, input: unknown) {
         createdById: actor.id,
         label: parsed.data.label,
         amount: parsed.data.amount,
+        paymentMethod: parsed.data.paymentMethod,
         expenseDate,
         description: parsed.data.description || null,
       },
