@@ -4,7 +4,7 @@ Application web de gestion commerciale destinée à une seule boutique physique 
 
 - Interface en français
 - Devise : XOF (FCFA)
-- Fuseau horaire : \`Africa/Lome\`
+- Fuseau horaire : `Africa/Lome`
 - Plusieurs comptes : administratrice, responsable et employés
 - Stock centralisé pour la boutique
 - La gestion des fournisseurs est volontairement hors périmètre de cette version. Les entrées de stock sont enregistrées directement, sans fournisseur.
@@ -41,7 +41,7 @@ Les paiements TMoney et Flooz sont enregistrés comme moyens de paiement déclar
 - Tailwind CSS
 - PostgreSQL 18
 - Prisma ORM 7 et adaptateur PostgreSQL
-- Argon2id, Zod et \`decimal.js\`
+- Argon2id, Zod et `decimal.js`
 - Lucide, Recharts et Vitest
 
 ## Prérequis
@@ -56,22 +56,22 @@ Depuis la racine du dépôt :
 
 1. Créer le fichier d'environnement et renseigner les valeurs locales :
 
-   \`\`\`powershell
+   ```powershell
    Copy-Item .env.example .env
    node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-   \`\`\`
+   ```
 
-   Copier la valeur générée dans \`AUTH_SECRET\`. Remplacer aussi les mots de passe d'exemple de la base et définir \`APP_URL=http://localhost:3000\`.
+   Copier la valeur générée dans `AUTH_SECRET`. Remplacer aussi les mots de passe d'exemple de la base et définir `APP_URL=http://localhost:3000`.
 
 2. Démarrer PostgreSQL :
 
-   \`\`\`powershell
+   ```powershell
    docker compose up -d db
-   \`\`\`
+   ```
 
 3. Installer, migrer et initialiser les paramètres :
 
-   \`\`\`powershell
+   ```powershell
    npm ci
    npm run db:validate
    npm run db:generate
@@ -79,24 +79,24 @@ Depuis la racine du dépôt :
    npm run db:seed
    npm run admin:create
    npm run dev
-   \`\`\`
+   ```
 
 4. Ouvrir <http://localhost:3000>.
 
-L'assistant \`admin:create\` demande le nom, l'identifiant et un mot de passe d'au moins 12 caractères. Aucun compte de démonstration ni mot de passe par défaut n'est créé. Il refuse de créer un second premier administrateur si un compte existe déjà.
+L'assistant `admin:create` demande le nom, l'identifiant et un mot de passe d'au moins 12 caractères. Aucun compte de démonstration ni mot de passe par défaut n'est créé. Il refuse de créer un second premier administrateur si un compte existe déjà.
 
 ### Aperçu local sans Docker
 
 PGlite peut servir à l'aperçu et au développement sans Docker :
 
-\`\`\`powershell
+```powershell
 npm install
 npm run db:local
-\`\`\`
+```
 
 Dans un deuxième terminal :
 
-\`\`\`powershell
+```powershell
 $env:DATABASE_URL = "postgresql://postgres:postgres@127.0.0.1:55432/postgres"
 npm run db:validate
 npm run db:generate
@@ -104,9 +104,9 @@ npm run db:deploy
 npm run db:seed
 npm run admin:create
 npm run dev
-\`\`\`
+```
 
-La base WASM est stockée dans \`.local-db/\`, ignorée par Git. Elle ne remplace pas PostgreSQL natif pour les essais de concurrence et de verrouillage.
+La base WASM est stockée dans `.local-db/`, ignorée par Git. Elle ne remplace pas PostgreSQL natif pour les essais de concurrence et de verrouillage.
 
 ## Rôles et sécurité
 
@@ -129,8 +129,8 @@ Les permissions sont vérifiées côté serveur pour chaque page et route API. L
 
 ## Données et règles métier
 
-- Montants XOF : \`Decimal(14,0)\`.
-- Quantités : \`Decimal(14,3)\`.
+- Montants XOF : `Decimal(14,0)`.
+- Quantités : `Decimal(14,3)`.
 - Les lignes de vente conservent le nom, la référence, le prix et le coût au moment de la vente.
 - Les paiements mixtes sont plusieurs lignes de paiement.
 - Les mouvements de stock sont positifs en quantité ; leur direction est déterminée par le type et les soldes avant/après.
@@ -142,27 +142,27 @@ Les permissions sont vérifiées côté serveur pour chaque page et route API. L
 
 | Commande | Utilité |
 |---|---|
-| \`npm run dev\` | Serveur de développement |
-| \`npm run build\` | Build de production |
-| \`npm run start\` | Serveur de production local |
-| \`npm run typecheck\` | Vérification TypeScript |
-| \`npm run lint\` | ESLint |
-| \`npm test\` | Tests unitaires Vitest |
-| \`npm run smoke\` | Smoke test HTTP, serveur déjà démarré |
-| \`npm run db:validate\` | Validation Prisma |
-| \`npm run db:generate\` | Génération du client Prisma |
-| \`npm run db:deploy\` | Application des migrations |
-| \`npm run db:seed\` | Paramètres et catégories initiales |
-| \`npm run admin:create\` | Création du premier administrateur |
-| \`npm run db:studio\` | Prisma Studio |
-| \`npm run db:backup\` | Sauvegarde PostgreSQL dans \`backups/\` |
-| \`npm run db:restore -- backups/fichier.dump\` | Restauration interactive après confirmation |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production |
+| `npm run start` | Serveur de production local |
+| `npm run typecheck` | Vérification TypeScript |
+| `npm run lint` | ESLint |
+| `npm test` | Tests unitaires Vitest |
+| `npm run smoke` | Smoke test HTTP, serveur déjà démarré |
+| `npm run db:validate` | Validation Prisma |
+| `npm run db:generate` | Génération du client Prisma |
+| `npm run db:deploy` | Application des migrations |
+| `npm run db:seed` | Paramètres et catégories initiales |
+| `npm run admin:create` | Création du premier administrateur |
+| `npm run db:studio` | Prisma Studio |
+| `npm run db:backup` | Sauvegarde PostgreSQL dans `backups/` |
+| `npm run db:restore -- backups/fichier.dump` | Restauration interactive après confirmation |
 
 **Attention :** la restauration remplace les objets de la base de données cible. Vérifier le fichier et la base avant de confirmer. Les sauvegardes sont ignorées par Git.
 
 ## Vérifications attendues avant production
 
-\`\`\`powershell
+```powershell
 npm run db:validate
 npm run db:generate
 npm run db:deploy
@@ -172,7 +172,7 @@ npm run lint
 npm test
 npm run build
 npm audit --audit-level=high
-\`\`\`
+```
 
 Le workflow GitHub Actions exécute ces contrôles sur PostgreSQL 18, puis démarre le serveur de production pour les smoke tests HTTP. Les essais manuels doivent encore couvrir les parcours complets par rôle, les reçus sur imprimante thermique, les écrans 360/390/820/1280/1440 px et les scénarios de concurrence.
 
