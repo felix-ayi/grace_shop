@@ -4,7 +4,7 @@ Application de gestion commerciale en cours de construction pour LA GRÂCE SHOP,
 à Lomé (Togo). Interface en français, devise XOF et fuseau horaire
 `Africa/Lome`.
 
-> **État actuel : fondation, authentification, tableau de bord et catalogue.**
+> **État actuel : fondation, authentification, tableau de bord, catalogue et première tranche du module stock.**
 > Une base PostgreSQL WASM locale PGlite permet de tester l’interface et la
 > migration initiale. La migration et la connexion de base y ont été vérifiées,
 > mais le CRUD du catalogue et les tests sur un serveur PostgreSQL natif restent
@@ -125,7 +125,7 @@ créé.
 - `npm run db:validate` : validation du schéma
 - `npm run db:migrate` : migration locale (après création du schéma)
 - `npm run db:deploy` : application des migrations déployées
-- `npm run db:studio` : interface Prisma Studio (après création du schéma)
+- `npm run db:studio` : interface Prisma Studio (après création du schéma)\n- `GET/POST /api/stock` : consultation, entrées et ajustements de stock (session et permissions requises)\n- `/app/stock` : suivi des quantités et mouvements
 - `npm run db:seed` : configuration minimale de boutique et catégories
 
 ## Authentification et permissions
