@@ -18,5 +18,5 @@ function apiError(error:unknown){
   if(error.name==="AuthorizationDeniedError")return NextResponse.json({error:"Accès refusé."},{status:403});
  }
  const message=error instanceof Error?error.message:"Clôture impossible.";
- return NextResponse.json({error:message},{status:/invalide|obligatoire|déjà clôturée|existante|corrigée|journée/i.test(message)?400:500});
+ return NextResponse.json({error:message},{status:/invalide|obligatoire|déjà clôturée|existante|corrigée|journée|négatif/i.test(message)?400:500});
 }
