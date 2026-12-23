@@ -368,10 +368,11 @@ model Refund {
   createdById String       @db.Uuid
   status      RefundStatus @default(PENDING)
   amount      Decimal      @db.Decimal(14, 0)
-  reason      String       @db.VarChar(500)
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
-  processedAt DateTime?    @db.Timestamptz(3)
-  sale        Sale         @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  reason       String       @db.VarChar(500)
+  refundMethod PaymentMethod?
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  processedAt  DateTime?    @db.Timestamptz(3)
+  sale         Sale         @relation(fields: [saleId], references: [id], onDelete: Restrict)
   createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   items       RefundItem[]
 
