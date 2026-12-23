@@ -62,7 +62,7 @@ export default async function AppHomePage({ searchParams }: AppHomeProps) {
           <a href="/app/notifications">Notifications</a>{navUser && hasPermission(navUser.permissions, "users:manage") ? <a href="/app/users">Équipe</a> : null}
           {navUser && hasPermission(navUser.permissions, "settings:manage") ? <a href="/app/settings">Paramètres</a> : null}
           {navUser && hasPermission(navUser.permissions, "audit:read") ? <a href="/app/audit">Audit</a> : null}
-          </nav>
+          <a href="/app/closing">Clôture journalière</a></nav>
           <form action="/api/auth/logout" method="post">
             <button className="app-logout" type="submit">
               <LogOut size={17} aria-hidden="true" />
