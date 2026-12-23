@@ -77,6 +77,7 @@ export async function requestRefund(actor: AuthenticatedUser, input: unknown) {
       const alreadyRequested = prior._sum.quantity ?? new Decimal(0);
       if (alreadyRequested.plus(quantity).gt(saleItem.quantity)) throw new Error("La quantité demandée dépasse la quantité encore remboursable.");
       const amount = saleItem.lineTotal.mul(quantity).div(saleItem.quantity).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+      if (!amount.gt(0)) throw new Error("Cet article ne génère aucun montant remboursable.");
       refundTotal = refundTotal.plus(amount);
       rows.push({ saleItemId: saleItem.id, quantity, amount });
     }
