@@ -128,6 +128,7 @@ model User {
   priceChanges           PriceHistory[]
   stockMovements         StockMovement[]
   stockReceipts          StockReceipt[]
+  inventorySessions      InventorySession[]
   sales                  Sale[]
   refunds                Refund[]
   expenses               Expense[]
@@ -245,6 +246,7 @@ model Product {
   priceHistory   PriceHistory[]
   stockMovements StockMovement[]
   saleItems      SaleItem[]
+  inventoryItems InventoryItem[]
 
   @@index([name])
   @@index([categoryId, isActive, archivedAt])
@@ -277,6 +279,33 @@ model StockReceipt {
   movements   StockMovement[]
 
   @@index([receivedAt(sort: Desc)])
+}
+
+model InventorySession {
+  id          String          @id @default(uuid()) @db.Uuid
+  createdById String          @db.Uuid
+  reason      String          @db.VarChar(500)
+  countedAt   DateTime        @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  createdBy   User            @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items       InventoryItem[]
+
+  @@index([countedAt(sort: Desc)])
+  @@index([createdById, countedAt(sort: Desc)])
+}
+
+model InventoryItem {
+  id                String           @id @default(uuid()) @db.Uuid
+  inventorySessionId String          @db.Uuid
+  productId         String            @db.Uuid
+  systemQuantity   Decimal            @db.Decimal(14, 3)
+  countedQuantity  Decimal            @db.Decimal(14, 3)
+  variance         Decimal            @db.Decimal(14, 3)
+  inventorySession InventorySession   @relation(fields: [inventorySessionId], references: [id], onDelete: Restrict)
+  product          Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([inventorySessionId, productId])
+  @@index([productId, inventorySessionId])
 }
 
 model StockMovement {
