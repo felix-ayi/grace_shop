@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Minus, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
 import Decimal from "decimal.js";
 import { formatQuantity, formatXof } from "@/lib/format";
 
@@ -16,12 +16,12 @@ type Sale = {
 };
 type CartLine = { product: Product; quantity: string };
 type PaymentLine = { method: "CASH" | "TMONEY" | "FLOOZ"; amount: string; cashReceived: string };
-type Props = { products: Product[]; sales: Sale[]; canDiscount: boolean };
+type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean };
 
 const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
-export default function SalesClient({ products, sales, canDiscount }: Props) {
+export default function SalesClient({ products, sales, cashOpen, canDiscount }: Props) {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState("0");
@@ -44,7 +44,7 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
     setCart((current) => {
       const existing = current.find((line) => line.product.id === product.id);
       if (existing) return current.map((line) => line.product.id === product.id
-        ? { ...line, quantity: String(new Decimal(line.quantity.replace(",", ".")).plus(1)) } : line);
+        ? { ...line, quantity: String(new Decimal(/^\d+(?:[.,]\d{1,3})?$/.test(line.quantity) ? line.quantity.replace(",", ".") : "0").plus(1)) } : line);
       return [...current, { product, quantity: "1" }];
     });
   }
@@ -72,8 +72,8 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
           note,
           payments: payments.map((line) => ({
             method: line.method,
-            amount: line.amount,
-            ...(line.method === "CASH" ? { cashReceived: line.cashReceived || line.amount } : {}),
+            amount: payments.length === 1 ? total.toFixed(0) : line.amount,
+            ...(line.method === "CASH" ? { cashReceived: line.cashReceived && line.cashReceived !== "0" ? line.cashReceived : (payments.length === 1 ? total.toFixed(0) : line.amount) } : {}),
           })),
         }),
       });
@@ -96,6 +96,7 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
       <section className="catalog-heading">
         <div><p className="eyebrow">Point de vente</p><h1>Caisse</h1><p className="catalog-count">Sélectionnez les articles, encaissez et imprimez le reçu.</p></div>
       </section>
+      {!cashOpen ? <section className="sales-cash-warning" role="status"><strong>Aucune session de caisse ouverte.</strong><span>Ouvrez une session avant de pouvoir encaisser une vente.</span><a href="/app/cash">Ouvrir la caisse</a></section> : null}
       {completed ? <section className="sales-success" role="status">
         <div><strong>Vente enregistrée avec succès</strong><span>Reçu n° {completed.receiptNumber ?? "—"} · {formatXof(completed.total)}</span></div>
         <a className="catalog-primary-button" href={`/app/sales/receipt/${completed.saleId}`}>Afficher et imprimer le reçu</a>
@@ -128,17 +129,19 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
             <div className="sales-grand-total"><span>Total à payer</span><strong>{formatXof(total)}</strong></div>
           </div>
           <div className="sales-payment-section">
-            <div className="sales-panel-title"><h3>Paiement</h3><button type="button" className="sales-add-payment" disabled={payments.length >= 3} onClick={() => setPayments((current) => [...current, { method: "TMONEY", amount: "0", cashReceived: "0" }])}><Plus size={15}/> Paiement mixte</button></div>
+            <div className="sales-panel-title"><h3>Paiement</h3><button type="button" className="sales-add-payment" disabled={payments.length >= 3} onClick={() => setPayments((current) => current.length === 1
+              ? [{ ...current[0], amount: total.toFixed(0), cashReceived: current[0].method === "CASH" && current[0].cashReceived === "0" ? total.toFixed(0) : current[0].cashReceived }, { method: "TMONEY", amount: "0", cashReceived: "0" }]
+              : [...current, { method: "TMONEY", amount: "0", cashReceived: "0" }])}><Plus size={15}/> Paiement mixte</button></div>
             {payments.map((line, index) => <div className="sales-payment-row" key={index}>
               <label><span>Moyen</span><select value={line.method} onChange={(e) => updatePayment(index, { method: e.target.value as PaymentLine["method"], cashReceived: "0" })}><option value="CASH">Espèces</option><option value="TMONEY">TMoney</option><option value="FLOOZ">Flooz</option></select></label>
-              <label><span>Montant affecté</span><input inputMode="numeric" value={line.amount} onChange={(e) => updatePayment(index, { amount: e.target.value })}/></label>
-              {line.method === "CASH" ? <label><span>Espèces reçues</span><input inputMode="numeric" value={line.cashReceived} onChange={(e) => updatePayment(index, { cashReceived: e.target.value })}/></label> : null}
+              <label><span>{payments.length === 1 ? "Montant total" : "Montant affecté"}</span>{payments.length === 1 ? <strong>{formatXof(total)}</strong> : <input inputMode="numeric" value={line.amount} onChange={(e) => updatePayment(index, { amount: e.target.value })}/>}</label>
+              {line.method === "CASH" ? <label><span>Espèces reçues</span><input inputMode="numeric" value={line.cashReceived === "0" ? (payments.length === 1 ? total.toFixed(0) : line.amount) : line.cashReceived} onChange={(e) => updatePayment(index, { cashReceived: e.target.value })}/></label> : null}
               {payments.length > 1 ? <button type="button" aria-label="Supprimer ce paiement" onClick={() => setPayments((current) => current.filter((_, i) => i !== index))}><Trash2 size={16}/></button> : null}
             </div>)}
             <label className="sales-note"><span>Note (facultative)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Remarque sur la vente"/></label>
           </div>
           {error ? <p className="sales-error" role="alert">{error}</p> : null}
-          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || cart.length === 0 || !total.gt(0)}>{busy ? "Enregistrement…" : "Valider et encaisser"}</button>
+          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Enregistrement…" : "Valider et encaisser"}</button>
           <p className="sales-security-note">La vente et la sortie de stock sont enregistrées dans une même transaction.</p>
         </form>
       </div>
