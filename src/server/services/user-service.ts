@@ -49,7 +49,7 @@ export async function updateManagedUser(actor: AuthenticatedUser, userId: string
   const parsed = updateManagedUserSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Modification de compte invalide.");
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw\`SELECT pg_advisory_xact_lock(741290441::bigint)\`;
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290441::bigint)`;
     const target = await tx.user.findUnique({ where: { id: userId }, include: { role: true } });
     if (!target) throw new Error("Compte introuvable.");
     if (target.id === actor.id && (parsed.data.action === "DISABLE" || (parsed.data.action === "ROLE" && parsed.data.roleKey !== "ADMINISTRATOR"))) {
