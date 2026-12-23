@@ -19,10 +19,10 @@ export default function UsersClient({initial}:{initial:Data}){
  }
  function reset(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(newPassword!==newConfirm){setError("Les deux mots de passe ne correspondent pas.");return;}
-  void call(\`/api/users/\${resetId}/password\`,"POST",{password:newPassword},"Mot de passe réinitialisé et sessions révoquées.");
+  void call(`/api/users/${resetId}/password`,"POST",{password:newPassword},"Mot de passe réinitialisé et sessions révoquées.");
  }
- async function update(user:User,body:Record<string,string>){await call(\`/api/users/\${user.id}\`,"PATCH",body,"Compte mis à jour.");}
- async function revoke(user:User){await call(\`/api/users/\${user.id}/sessions\`,"POST",{},"Sessions révoquées.");}
+ async function update(user:User,body:Record<string,string>){await call(`/api/users/${user.id}`,"PATCH",body,"Compte mis à jour.");}
+ async function revoke(user:User){await call(`/api/users/${user.id}/sessions`,"POST",{},"Sessions révoquées.");}
  return <div className="users-page">
   <section className="catalog-heading"><div><p className="eyebrow">Administration sécurisée</p><h1>Équipe et accès</h1><p className="catalog-count">Créez les comptes, attribuez les rôles et contrôlez les sessions actives.</p></div></section>
   {error?<p className="sales-error" role="alert">{error}</p>:null}{success?<p className="stock-feedback" role="status">{success}</p>:null}
@@ -38,7 +38,7 @@ export default function UsersClient({initial}:{initial:Data}){
   </section>
   <section className="users-list"><div className="stock-panel-heading"><div><p className="eyebrow">Comptes existants</p><h2>Utilisateurs</h2></div><span>{initial.users.length} compte(s)</span></div>
    {initial.users.map(user=><article className="user-card" key={user.id}>
-    <div className="user-card-top"><div><strong>{user.fullName}</strong><small>@{user.username} · {user.role.label}</small></div><span className={\`user-status user-status-\${user.status.toLowerCase()}\`}>{user.status==="ACTIVE"?"Actif":"Désactivé"}</span></div>
+    <div className="user-card-top"><div><strong>{user.fullName}</strong><small>@{user.username} · {user.role.label}</small></div><span className={`user-status user-status-${user.status.toLowerCase()}`}>{user.status==="ACTIVE"?"Actif":"Désactivé"}</span></div>
     <div className="user-card-meta"><span>Dernière connexion : {user.lastLoginAt?new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(user.lastLoginAt)):"Jamais"}</span><span>{user.sessions.length} session(s) active(s)</span></div>
     <div className="user-card-actions">
      <label>Rôle<select value={user.role.key} onChange={e=>void update(user,{action:"ROLE",roleKey:e.target.value})}>{initial.roles.map(r=><option key={r.key} value={r.key}>{r.label}</option>)}</select></label>
