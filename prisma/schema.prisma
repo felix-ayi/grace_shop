@@ -410,6 +410,7 @@ model Expense {
   createdById String          @db.Uuid
   label       String          @db.VarChar(180)
   amount      Decimal         @db.Decimal(14, 0)
+  paymentMethod PaymentMethod @default(CASH)
   expenseDate DateTime        @db.Date
   description String?         @db.VarChar(1000)
   createdAt   DateTime        @default(now()) @db.Timestamptz(3)
