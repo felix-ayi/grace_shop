@@ -8,8 +8,9 @@ Application de gestion commerciale en cours de construction pour LA GRÂCE SHOP,
 > Une base PostgreSQL WASM locale PGlite permet de tester l’interface et la
 > migration initiale. La migration et la connexion de base y ont été vérifiées,
 > mais le CRUD du catalogue et les tests sur un serveur PostgreSQL natif restent
-> à valider. Les stocks, ventes, rapports, clôtures et notifications restent
-> à construire. Ne pas utiliser en production.
+> à valider. Le module stock dispose désormais d’une première interface et d’API,
+> qui restent à valider sur PostgreSQL natif. Les ventes, rapports, clôtures et
+> notifications restent à construire. Ne pas utiliser en production.
 
 ## Stack
 
