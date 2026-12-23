@@ -97,9 +97,9 @@ export async function receiveStock(actor: AuthenticatedUser, input: unknown) {
     let totalCost = new Decimal(0);
     for (const item of parsed.data.items) {
       const quantity = parsePositive(item.quantity, "Quantité invalide.");
+      const product = await lockProduct(tx, item.productId);
       const cost = new Decimal(item.unitCost ?? product.purchasePrice.toString());
       if (!cost.isFinite() || cost.isNegative()) throw new Error("Le coût unitaire ne peut pas être négatif.");
-      const product = await lockProduct(tx, item.productId);
       const before = product.quantityOnHand;
       const after = before.plus(quantity);
       const previousValue = before.mul(product.purchasePrice);
