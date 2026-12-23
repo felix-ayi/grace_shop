@@ -20,7 +20,7 @@ export default function SalesPage() {
           <a href="/app/sales" aria-current="page">Caisse</a>
           <a href="/app/expenses">Dépenses</a>
           <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
-        </nav>
+        <a href="/app/notifications">Notifications</a></nav>
         <form action="/api/auth/logout" method="post">
           <button className="app-logout" type="submit"><LogOut size={17} aria-hidden="true" />Déconnexion</button>
         </form>
