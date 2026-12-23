@@ -40,7 +40,7 @@ export default function StockClient({ initial, canManage }: Props) {
     setBusy(true);
     setMessage("");
     const body = mode === "receipt"
-      ? { reason, items: [{ productId, quantity, unitCost: unitCost || "0" }] }
+      ? { reason, items: [{ productId, quantity, ...(unitCost ? { unitCost } : {}) }] }
       : { productId, quantity, type: movementType, direction, reason };
     try {
       const response = await fetch("/api/stock", {
