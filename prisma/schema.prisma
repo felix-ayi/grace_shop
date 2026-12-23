@@ -149,6 +149,7 @@ model Session {
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   expiresAt  DateTime  @db.Timestamptz(3)
   lastSeenAt DateTime? @db.Timestamptz(3)
+  userAgent  String?   @db.VarChar(500)
   revokedAt  DateTime? @db.Timestamptz(3)
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
