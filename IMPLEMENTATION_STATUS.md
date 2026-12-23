@@ -1,6 +1,6 @@
 # État d'implémentation — SMART BOUTIQUE
 
-Branche de travail : \`feature/stock-operations\`
+Branche de travail : `feature/stock-operations`
 
 ## Modules présents dans le code
 
@@ -19,12 +19,12 @@ Branche de travail : \`feature/stock-operations\`
 
 ## Migrations ajoutées
 
-- \`20261223190000_refund_payment_method\`
-- \`20261223193000_expense_payment_method\`
-- \`20261223194000_employee_cash_close\`
-- \`20261223200000_session_user_agent\`
-- \`20261223201000_inventory_sessions\`
-- \`20261223202000_daily_closing_refunds\`
+- `20261223190000_refund_payment_method`
+- `20261223193000_expense_payment_method`
+- `20261223194000_employee_cash_close`
+- `20261223200000_session_user_agent`
+- `20261223201000_inventory_sessions`
+- `20261223202000_daily_closing_refunds`
 
 La migration initiale reste inchangée. Les migrations supplémentaires sont additives.
 
@@ -63,5 +63,5 @@ Le workflow GitHub Actions est configuré pour :
 ## Décisions de périmètre
 
 - Une seule boutique physique.
-- XOF et fuseau \`Africa/Lome\`.
+- XOF et fuseau `Africa/Lome`.
 - Pas de gestion des fournisseurs dans cette version ; les entrées de stock restent disponibles sans fournisseur.
