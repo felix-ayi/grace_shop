@@ -174,6 +174,18 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
           reason: "Vente " + sale.id,
         },
       });
+      if (after.lte(product.alertThreshold)) {
+        await tx.notification.create({
+          data: {
+            userId: actor.id,
+            type: after.isZero() ? "OUT_OF_STOCK" : "LOW_STOCK",
+            title: after.isZero() ? "Rupture de stock" : "Stock faible",
+            message: product.name + (after.isZero() ? " est en rupture." : " atteint son seuil d’alerte."),
+            entityType: "Product",
+            entityId: product.id,
+          },
+        });
+      }
     }
 
     for (const payment of parsed.data.payments) {
