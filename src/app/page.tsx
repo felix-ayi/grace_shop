@@ -1,69 +1,88 @@
-import Image from "next/image";
+import {
+  CircleCheck,
+  Database,
+  LockKeyhole,
+  Phone,
+  Store,
+} from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="setup-shell">
+      <header className="brand-header">
+        <div className="brand-lockup" aria-label="LA GRÂCE SHOP, SMART BOUTIQUE">
+          <div className="brand-mark" aria-hidden="true">LG</div>
+          <div>
+            <p className="brand-name">LA GRÂCE SHOP</p>
+            <p className="brand-product">SMART BOUTIQUE</p>
+          </div>
+        </div>
+        <Link className="home-login-button" href="/login">
+          <LockKeyhole size={17} aria-hidden="true" />
+          Se connecter
+        </Link>
+      </header>
+
+      <section className="setup-panel" aria-labelledby="setup-title">
+        <div className="setup-copy">
+          <p className="eyebrow">Gestion commerciale · Lomé, Togo</p>
+          <h1 className="setup-title" id="setup-title">
+            Votre boutique, <span>en toute clarté.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="setup-description">
+            SMART BOUTIQUE est l’espace de gestion de LA GRÂCE SHOP. La
+            configuration est en cours ; aucun chiffre de vente ni stock fictif
+            n’est affiché.
           </p>
+
+          <div className="setup-status" role="status">
+            <div className="status-icon" aria-hidden="true">
+              <Store size={20} strokeWidth={1.8} />
+            </div>
+            <div>
+              <h2>Votre espace de gestion sécurisé</h2>
+              <p>
+                Connectez-vous pour consulter les données réelles de la
+                boutique. Aucun chiffre de démonstration n’est affiché.
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <aside className="setup-aside" aria-label="Principes de la plateforme">
+          <div>
+            <p className="aside-kicker">Pensé pour votre activité</p>
+            <h2>Des opérations fiables, des chiffres qui viennent de la base.</h2>
+            <ul className="foundation-list">
+              <li className="foundation-item">
+                <CircleCheck size={18} aria-hidden="true" />
+                <span>Ventes et stock enregistrés de façon cohérente.</span>
+              </li>
+              <li className="foundation-item">
+                <Database size={18} aria-hidden="true" />
+                <span>Montants en FCFA, sans arrondis flottants.</span>
+              </li>
+              <li className="foundation-item">
+                <LockKeyhole size={18} aria-hidden="true" />
+                <span>Accès protégé par rôle côté serveur.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="aside-contact">
+            <p>Contacter LA GRÂCE SHOP</p>
+            <a href="https://wa.me/22890623719">
+              <Phone size={15} aria-hidden="true" /> +228 90 62 37 19
+            </a>
+          </div>
+        </aside>
+      </section>
+
+      <footer className="page-footer">
+        <span>LA GRÂCE SHOP · Lomé, Togo</span>
+        <span>Fuseau horaire prévu : Africa/Lome · Devise : XOF</span>
+      </footer>
+    </main>
   );
 }
