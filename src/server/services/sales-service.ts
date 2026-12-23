@@ -69,7 +69,8 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
   });
   if (existing) return { saleId: existing.id, receiptNumber: existing.receipt?.number.toString() ?? null, total: existing.total.toString(), duplicate: true };
 
-  return serializable(async (tx) => {
+  try {
+    return await serializable(async (tx) => {
     const duplicate = await tx.sale.findUnique({
       where: { idempotencyKey: parsed.data.idempotencyKey },
       include: { receipt: true },
@@ -225,7 +226,18 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
       },
     });
     return { saleId: sale.id, receiptNumber: receipt.number.toString(), total: total.toString(), duplicate: false };
-  });
+    });
+  } catch (error) {
+    const isUniqueConflict = typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+    if (isUniqueConflict) {
+      const committed = await prisma.sale.findUnique({
+        where: { idempotencyKey: parsed.data.idempotencyKey },
+        include: { receipt: true },
+      });
+      if (committed) return { saleId: committed.id, receiptNumber: committed.receipt?.number.toString() ?? null, total: committed.total.toString(), duplicate: true };
+    }
+    throw error;
+  }
 }
 
 
