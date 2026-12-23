@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import Decimal from "decimal.js";
 import { getCurrentUser } from "@/server/auth/session";
 import { hasPermission } from "@/server/auth/permission-catalog";
 import { getSaleReceipt } from "@/server/services/sales-service";
@@ -42,13 +43,10 @@ export default async function ReceiptPage({ params }: Props) {
         <div className="receipt-rule" />
         <h2>Règlement</h2>
         {receipt.payments.map((payment, index) => <div className="receipt-total-row" key={index}><span>{payment.method === "CASH" ? "Espèces" : payment.method === "TMONEY" ? "TMoney" : "Flooz"}</span><strong>{formatXof(payment.amount)}</strong></div>)}
-        {receipt.payments.some((payment) => Number(payment.changeGiven) > 0) ? <div className="receipt-total-row"><span>Monnaie rendue</span><strong>{formatXof(receipt.payments.reduce((sum, p) => sum.plus(p.changeGiven ?? "0"), new (requireDecimal())(0)))}</strong></div> : null}
+        {receipt.payments.some((payment) => Number(payment.changeGiven) > 0) ? <div className="receipt-total-row"><span>Monnaie rendue</span><strong>{formatXof(receipt.payments.reduce((sum, p) => sum.plus(p.changeGiven ?? "0"), new Decimal(0)))}</strong></div> : null}
         <footer>{receipt.receipt.footerMessage || "Merci de votre confiance et à bientôt !"}</footer>
       </article>
     </main>
   );
 }
 
-function requireDecimal() {
-  return require("@/lib/format").Decimal;
-}
