@@ -200,3 +200,23 @@ liées aux ventes et retours, inventaires, seuils d’alerte et corrections
 justifiées avec transactions atomiques. Dès que Docker sera disponible,
 appliquer la migration sur une base vierge, exécuter le seed, créer un compte
 de test et vérifier en intégration les parcours catalogue, stock et permissions.
+
+## Phase en cours : mouvements de stock (première tranche API)
+
+### Ajouts sur la branche `feature/stock-management`
+
+- Validation stricte des réceptions et ajustements ; aucune donnée fournisseur n’est demandée.
+- Réceptions multi-produits dans une transaction PostgreSQL sérialisable.
+- Création de mouvements traçables avec stock avant/après, coût unitaire, motif et auteur.
+- Mise à jour du coût d’achat moyen pondéré lors d’une réception.
+- Ajustements d’inventaire, pertes et produits endommagés ; motif obligatoire et refus d’un stock négatif.
+- Routes API protégées par permissions et vérification d’origine pour les écritures.
+- Tests unitaires de validation des données de stock.
+- Workflow GitHub Actions pour typecheck, lint, tests, génération/validation Prisma et build.
+
+### Limites à ce stade
+
+- Cette tranche est une première implémentation serveur, pas un module stock complet prêt à l’usage.
+- L’interface utilisateur du stock, les inventaires avec rapprochement d’écarts, les alertes et les tests de concurrence sur PostgreSQL natif restent à réaliser.
+- Les vérifications automatisées doivent être exécutées par GitHub Actions ; aucun résultat de CI n’est encore confirmé.
+- Les opérations de vente et de retour ne sont pas encore reliées aux mouvements de stock.
