@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AlertTriangle, ArrowDownToLine, ArrowUpDown, Boxes, PackagePlus } from "lucide-react";
-import { formatQuantity, formatXof } from "@/lib/format";
+import { ArrowUpDown, PackagePlus } from "lucide-react";
+import { formatQuantity } from "@/lib/format";
 
 type StockData = Awaited<ReturnType<typeof import("@/server/services/stock-service").listStockOverview>>;
 type Props = { initial: StockData; canManage: boolean };
