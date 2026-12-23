@@ -20,7 +20,9 @@ export async function POST(request: Request) {
       const actor = await requireApiPermission("sales:create");
       return NextResponse.json(await openCashSession(actor, body.openingFloat), { status: 201 });
     }
-    const actor = await requireApiPermission("cash:close");
+    let actor;
+    try { actor = await requireApiPermission("cash:close"); }
+    catch { actor = await requireApiPermission("cash:close:own"); }
     return NextResponse.json(await closeCashSession(actor, body), { status: 200 });
   } catch (error) {
     return apiError(error);
