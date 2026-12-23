@@ -24,6 +24,7 @@ async function metrics(tx:Prisma.TransactionClient|typeof prisma,businessDate:st
  const cashRefund=refunds.filter(r=>r.refundMethod==="CASH").reduce((s,r)=>s.plus(r._sum.amount??0),new Decimal(0));
  const cashExpense=await tx.expense.aggregate({where:{expenseDate:{gte:start,lt:endExclusive},paymentMethod:"CASH"},_sum:{amount:true}});
  const cash=payment("CASH"),tmoney=payment("TMONEY"),flooz=payment("FLOOZ");
+ const refundTotal=refunds.reduce((sum,r)=>sum.plus(r._sum.amount??0),new Decimal(0));
  const opening=cashSessions._sum.openingFloat??new Decimal(0);
  const expenseTotal=expenses._sum.amount??new Decimal(0);
  return {
@@ -32,6 +33,7 @@ async function metrics(tx:Prisma.TransactionClient|typeof prisma,businessDate:st
   quantitySold:(items._sum.quantity??new Decimal(0)).toString(),
   cashTotal:cash.toString(),tmoneyTotal:tmoney.toString(),floozTotal:flooz.toString(),
   expenseTotal:expenseTotal.toString(),
+  refundTotal:refundTotal.toString(),
   expectedCash:opening.plus(cash).minus(cashExpense._sum.amount??new Decimal(0)).minus(cashRefund).toString(),
  };
 }
@@ -45,7 +47,7 @@ export async function getDailyClosingOverview(date:string){
    salesTotal:closing.salesTotal.toString(),transactionCount:closing.transactionCount,
    quantitySold:closing.quantitySold.toString(),cashTotal:closing.cashTotal.toString(),
    tmoneyTotal:closing.tmoneyTotal.toString(),floozTotal:closing.floozTotal.toString(),
-   expenseTotal:closing.expenseTotal.toString(),expectedCash:closing.expectedCash.toString(),
+   expenseTotal:closing.expenseTotal.toString(),refundTotal:closing.refundTotal.toString(),expectedCash:closing.expectedCash.toString(),
    countedCash:closing.countedCash.toString(),variance:closing.variance.toString(),
    closedBy:closing.closedBy.fullName,closedAt:closing.closedAt,
    correctionReason:closing.correctionReason,correctedBy:closing.correctedBy?.fullName??null,
@@ -70,7 +72,7 @@ export async function submitDailyClosing(actor:AuthenticatedUser,input:unknown){
     data:{
      businessDate,salesTotal:current.salesTotal,transactionCount:current.transactionCount,
      quantitySold:current.quantitySold,cashTotal:current.cashTotal,tmoneyTotal:current.tmoneyTotal,
-     floozTotal:current.floozTotal,expenseTotal:current.expenseTotal,expectedCash:current.expectedCash,
+     floozTotal:current.floozTotal,expenseTotal:current.expenseTotal,refundTotal:current.refundTotal,expectedCash:current.expectedCash,
      countedCash:counted,variance,closedById:actor.id,
     },
    });
@@ -83,7 +85,7 @@ export async function submitDailyClosing(actor:AuthenticatedUser,input:unknown){
    data:{
     status:"CORRECTED",salesTotal:current.salesTotal,transactionCount:current.transactionCount,
     quantitySold:current.quantitySold,cashTotal:current.cashTotal,tmoneyTotal:current.tmoneyTotal,
-    floozTotal:current.floozTotal,expenseTotal:current.expenseTotal,expectedCash:current.expectedCash,
+    floozTotal:current.floozTotal,expenseTotal:current.expenseTotal,refundTotal:current.refundTotal,expectedCash:current.expectedCash,
     countedCash:counted,variance,correctedById:actor.id,correctedAt:new Date(),correctionReason:parsed.data.reason,
    },
   });
