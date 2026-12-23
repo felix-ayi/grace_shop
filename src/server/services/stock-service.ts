@@ -66,8 +66,8 @@ export async function listStockOverview(canViewCost = false) {
       quantityOnHand: product.quantityOnHand.toString(),
       alertThreshold: product.alertThreshold.toString(),
       stockState: product.quantityOnHand.lte(0)
-        ? "out"
-        : product.quantityOnHand.lte(product.alertThreshold) ? "low" : "ok",
+        ? ("out" as const)
+        : product.quantityOnHand.lte(product.alertThreshold) ? ("low" as const) : ("ok" as const),
     })),
     movements: movements.map((movement) => ({
       id: movement.id,
