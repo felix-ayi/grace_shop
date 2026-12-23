@@ -26,6 +26,7 @@ export async function getRefundPageData(actor: AuthenticatedUser, canReadAll: bo
       include: { receipt: { select: { number: true } }, items: { select: { id: true, productName: true, productRef: true, quantity: true, lineTotal: true } } },
     }),
     prisma.refund.findMany({
+      where: canReadAll ? {} : { sale: { cashierId: actor.id } },
       take: 50,
       orderBy: { createdAt: "desc" },
       include: {
