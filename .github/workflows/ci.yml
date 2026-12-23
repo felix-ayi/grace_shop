@@ -1,0 +1,40 @@
+name: Vérifications SMART BOUTIQUE
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feature/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/grace_shop
+      AUTH_SECRET: ci-only-not-for-production-secret-value-000000000000
+      APP_URL: http://localhost:3000
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Générer Prisma Client
+        run: npm run db:generate
+      - name: Valider le schéma Prisma
+        run: npm run db:validate
+      - name: Vérifier TypeScript
+        run: npm run typecheck
+      - name: Vérifier ESLint
+        run: npm run lint
+      - name: Exécuter les tests
+        run: npm test
+      - name: Construire l’application
+        run: npm run build
