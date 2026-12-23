@@ -54,6 +54,7 @@ export default function AppHomePage({ searchParams }: AppHomeProps) {
             <a href="/app" aria-current="page">Tableau de bord</a>
             <a href="/app/products">Produits</a>
             <a href="/app/stock">Stock</a>
+          <a href="/app/sales">Caisse</a>
           </nav>
           <form action="/api/auth/logout" method="post">
             <button className="app-logout" type="submit">
