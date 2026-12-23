@@ -61,7 +61,9 @@ export async function submitDailyClosing(actor:AuthenticatedUser,input:unknown){
   const existing=await tx.dailyClosing.findUnique({where:{businessDate}});
   const current=await metrics(tx,parsed.data.businessDate);
   const counted=new Decimal(parsed.data.countedCash);
-  const variance=counted.minus(current.expectedCash);
+  const expectedCash=new Decimal(current.expectedCash);
+  if(expectedCash.isNegative())throw new Error("Le solde théorique d’espèces est négatif. Vérifiez les dépenses et remboursements en espèces avant la clôture.");
+  const variance=counted.minus(expectedCash);
   if(parsed.data.action==="CLOSE"){
    if(existing)throw new Error("Cette journée est déjà clôturée. Utilisez la correction autorisée.");
    const closing=await tx.dailyClosing.create({
