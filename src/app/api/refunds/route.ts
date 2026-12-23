@@ -40,6 +40,6 @@ function apiError(error: unknown) {
     if (error.name === "AuthorizationDeniedError") return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   }
   const message = error instanceof Error ? error.message : "Impossible de traiter le remboursement.";
-  const status = /introuvable|invalide|dépasse|quantité|déjà été|accessible|article|remboursable|solde/i.test(message) ? 400 : 500;
+  const status = /introuvable|invalide|dépasse|quantité|déjà été|accessible|article|remboursable|solde|clôturée/i.test(message) ? 400 : 500;
   return NextResponse.json({ error: message }, { status });
 }
