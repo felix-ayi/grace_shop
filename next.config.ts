@@ -11,7 +11,7 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   \`script-src 'self' 'unsafe-inline'\${isProduction ? "" : " 'unsafe-eval'"}\`,
-  "connect-src 'self'",
+  `connect-src 'self'${isProduction ? "" : " ws: wss:"}`,
 ].join("; ");
 
 const securityHeaders = [
@@ -27,6 +27,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {
