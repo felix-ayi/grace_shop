@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 type Role={key:string;label:string;description:string};
 type User={id:string;username:string;fullName:string;status:"ACTIVE"|"DISABLED";createdAt:Date|string;lastLoginAt:Date|string|null;role:{key:string;label:string};sessions:{id:string;createdAt:Date|string;lastSeenAt:Date|string|null;expiresAt:Date|string;userAgent:string|null}[]};
-type Data={roles:Role[];users:User[]};
+type Data={roles:readonly Role[];users:User[]};
 export default function UsersClient({initial}:{initial:Data}){
  const [fullName,setFullName]=useState("");const [username,setUsername]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [roleKey,setRoleKey]=useState("EMPLOYEE");
  const [resetId,setResetId]=useState("");const [newPassword,setNewPassword]=useState("");const [newConfirm,setNewConfirm]=useState("");
