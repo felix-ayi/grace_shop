@@ -15,7 +15,11 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Origine de requête non autorisée." }, { status: 403 });
   try {
-    const body = cashSessionSchema.parse(await request.json());
+    const parsed = cashSessionSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Données de caisse invalides." }, { status: 400 });
+    }
+    const body = parsed.data;
     if (body.action === "OPEN") {
       const actor = await requireApiPermission("sales:create");
       return NextResponse.json(await openCashSession(actor, body.openingFloat), { status: 201 });
