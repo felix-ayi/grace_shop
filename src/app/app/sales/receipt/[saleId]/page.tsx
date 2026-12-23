@@ -5,6 +5,7 @@ import { hasPermission } from "@/server/auth/permission-catalog";
 import { getSaleReceipt } from "@/server/services/sales-service";
 import { formatQuantity, formatXof } from "@/lib/format";
 import PrintButton from "./print-button";
+import ShareReceiptButton from "./share-receipt-button";
 
 type Props = { params: Promise<{ saleId: string }> };
 
@@ -20,7 +21,7 @@ export default async function ReceiptPage({ params }: Props) {
 
   return (
     <main className="receipt-page">
-      <div className="receipt-toolbar"><a href="/app/sales">← Retour à la caisse</a><PrintButton /></div>
+      <div className="receipt-toolbar"><a href="/app/sales">← Retour à la caisse</a><div><ShareReceiptButton shopName={receipt.receipt.shopName} receiptNumber={receipt.receipt.number.toString()} total={receipt.total}/><PrintButton /></div></div>
       <article className="receipt-paper">
         <header className="receipt-header">
           <h1>{receipt.receipt.shopName}</h1>
