@@ -64,15 +64,16 @@ export async function closeCashSession(actor: AuthenticatedUser, input: unknown)
   if (typeof input !== "object" || input === null) throw new Error("Données de clôture invalides.");
   const value = input as { sessionId?: unknown; countedCash?: unknown; reason?: unknown };
   if (typeof value.sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(value.sessionId)) throw new Error("Session de caisse invalide.");
+  const sessionId = value.sessionId;
   const countedCash = new Decimal(String(value.countedCash ?? ""));
   if (!countedCash.isFinite() || countedCash.isNegative() || !countedCash.isInteger()) {
     throw new Error("Le montant compté doit être un montant entier positif ou nul.");
   }
   const reason = typeof value.reason === "string" ? value.reason.trim() : "";
   return transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "CashSession" WHERE "id" = ${value.sessionId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT "id" FROM "CashSession" WHERE "id" = ${sessionId}::uuid FOR UPDATE`;
     const session = await tx.cashSession.findFirst({
-      where: { id: value.sessionId, openedById: actor.id, status: "OPEN" },
+      where: { id: sessionId, openedById: actor.id, status: "OPEN" },
     });
     if (!session) throw new Error("Session ouverte introuvable pour cet utilisateur.");
     const payments = await tx.payment.aggregate({
