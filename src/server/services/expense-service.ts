@@ -34,7 +34,7 @@ export async function createExpense(actor: AuthenticatedUser, input: unknown) {
     select: { id: true },
   });
   if (!category) throw new Error("Catégorie de dépense introuvable.");
-  const expenseDate = new Date(\`\${parsed.data.expenseDate}T00:00:00.000Z\`);
+  const expenseDate = new Date(`${parsed.data.expenseDate}T00:00:00.000Z`);
   return prisma.$transaction(async (tx) => {
     const expense = await tx.expense.create({
       data: {
