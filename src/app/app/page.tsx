@@ -21,8 +21,8 @@ import DashboardCharts, { MiniSparkline } from "./dashboard-charts";
 import DashboardPeriodFilter from "./dashboard-period-filter";
 import { formatQuantity, formatXof } from "@/lib/format";
 import { requirePagePermission } from "@/server/auth/dal";
-import { SYSTEM_ROLES, hasPermission } from "@/server/auth/permission-catalog";
-import { getCurrentUser } from "@/server/auth/session";
+import { SYSTEM_ROLES } from "@/server/auth/permission-catalog";
+import AdminNavLinks from "./admin-nav-links";
 import {
   resolveDashboardRange,
   toDateKey,
@@ -37,8 +37,7 @@ type AppHomeProps = {
   searchParams: Promise<DashboardSearchParams>;
 };
 
-export default async function AppHomePage({ searchParams }: AppHomeProps) {
-  const navUser = await getCurrentUser();
+export default function AppHomePage({ searchParams }: AppHomeProps) {
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -59,9 +58,7 @@ export default async function AppHomePage({ searchParams }: AppHomeProps) {
           <a href="/app/sales">Caisse</a>
           <a href="/app/expenses">Dépenses</a>
           <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
-          <a href="/app/notifications">Notifications</a>{navUser && hasPermission(navUser.permissions, "users:manage") ? <a href="/app/users">Équipe</a> : null}
-          {navUser && hasPermission(navUser.permissions, "settings:manage") ? <a href="/app/settings">Paramètres</a> : null}
-          {navUser && hasPermission(navUser.permissions, "audit:read") ? <a href="/app/audit">Audit</a> : null}
+          <a href="/app/notifications">Notifications</a><Suspense fallback={null}><AdminNavLinks /></Suspense>
           <a href="/app/closing">Clôture journalière</a></nav>
           <form action="/api/auth/logout" method="post">
             <button className="app-logout" type="submit">
