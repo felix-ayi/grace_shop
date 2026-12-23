@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Decimal from "decimal.js";
+import { Suspense } from "react";
 import { getCurrentUser } from "@/server/auth/session";
 import { hasPermission } from "@/server/auth/permission-catalog";
 import { getSaleReceipt } from "@/server/services/sales-service";
@@ -9,7 +10,11 @@ import ShareReceiptButton from "./share-receipt-button";
 
 type Props = { params: Promise<{ saleId: string }> };
 
-export default async function ReceiptPage({ params }: Props) {
+export default function ReceiptPage({ params }: Props) {
+  return <Suspense fallback={<main className="receipt-page">Chargement du reçu…</main>}><ReceiptContent params={params} /></Suspense>;
+}
+
+async function ReceiptContent({ params }: Props) {
   const actor = await getCurrentUser();
   if (!actor) redirect("/login");
   const canReadAll = hasPermission(actor.permissions, "sales:read:all");
