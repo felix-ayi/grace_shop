@@ -47,6 +47,7 @@ export async function createStockReceipt(actor: AuthenticatedUser, input: unknow
     });
 
     const movements = [];
+    let totalCost = new Decimal(0);
     for (const item of parsed.data.items) {
       const product = await tx.product.findFirst({
         where: { id: item.productId, isActive: true, archivedAt: null },
@@ -58,6 +59,7 @@ export async function createStockReceipt(actor: AuthenticatedUser, input: unknow
       const quantity = decimal(item.quantity);
       const after = before.plus(quantity);
       const unitCost = decimal(item.unitCost ?? product.purchasePrice);
+      totalCost = totalCost.plus(quantity.mul(unitCost));
 
       const weightedPurchasePrice = before.plus(quantity).gt(0)
         ? before.mul(product.purchasePrice).plus(quantity.mul(unitCost)).div(before.plus(quantity)).toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
@@ -86,11 +88,6 @@ export async function createStockReceipt(actor: AuthenticatedUser, input: unknow
       movements.push(movement);
     }
 
-    const totalCost = movements.reduce((total, movement) => {
-      const line = parsed.data.items.find((item) => item.productId === movement.productId);
-      const productCost = line?.unitCost;
-      return total.plus(decimal(line?.quantity ?? "0").mul(productCost ?? "0"));
-    }, new Decimal(0));
     await tx.stockReceipt.update({ where: { id: receipt.id }, data: { totalCost } });
 
     await tx.auditLog.create({
