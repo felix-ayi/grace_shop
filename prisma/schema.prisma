@@ -480,6 +480,7 @@ model DailyClosing {
   tmoneyTotal      Decimal            @db.Decimal(14, 0)
   floozTotal       Decimal            @db.Decimal(14, 0)
   expenseTotal     Decimal            @db.Decimal(14, 0)
+  refundTotal      Decimal            @default(0) @db.Decimal(14, 0)
   expectedCash     Decimal            @db.Decimal(14, 0)
   countedCash      Decimal            @db.Decimal(14, 0)
   variance         Decimal            @db.Decimal(14, 0)
