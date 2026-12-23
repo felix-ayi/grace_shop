@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newPasswordSchema, usernameSchema } from "@/lib/auth-validation";
+import { newPasswordSchema, usernameSchema } from "./auth-validation";
 
 export const createManagedUserSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
