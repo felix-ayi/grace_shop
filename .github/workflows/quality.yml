@@ -63,3 +63,14 @@ jobs:
           done
           curl --fail --silent http://localhost:3000/login >/dev/null
           npm run smoke
+      - name: Package clean source archive
+        shell: bash
+        run: |
+          zip -r "$RUNNER_TEMP/SMART_BOUTIQUE_LA_GRACE_SHOP.zip" . \
+            -x ".git/*" ".env" "node_modules/*" ".next/*" ".local-db/*" "backups/*" "coverage/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SMART_BOUTIQUE_LA_GRACE_SHOP
+          path: ${{ runner.temp }}/SMART_BOUTIQUE_LA_GRACE_SHOP.zip
+          if-no-files-found: error
+          retention-days: 14
