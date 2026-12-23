@@ -14,7 +14,7 @@ export const stockReceiptSchema = z.object({
   items: z.array(z.object({
     productId: z.string().uuid(),
     quantity,
-    unitCost,
+    unitCost: unitCost.optional(),
   })).min(1, "Ajoutez au moins un produit.").max(100),
 });
 
