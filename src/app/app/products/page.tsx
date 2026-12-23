@@ -28,6 +28,8 @@ export default function ProductsPage({ searchParams }: ProductsPageProps) {
           <a href="/app/products" aria-current="page">Produits</a>
           <a href="/app/stock">Stock</a>
           <a href="/app/sales">Caisse</a>
+          <a href="/app/expenses">Dépenses</a>
+          <a href="/app/cash">Clôture</a>
         </nav>
         <form action="/api/auth/logout" method="post">
           <button className="app-logout" type="submit">
