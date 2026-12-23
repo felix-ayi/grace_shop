@@ -163,6 +163,17 @@ export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
         reason: parsed.data.reason,
       },
     });
+    if (after.lte(product.alertThreshold)) {
+      await tx.notification.create({
+        data: {
+          userId: actor.id,
+          type: after.isZero() ? "OUT_OF_STOCK" : "LOW_STOCK",
+          title: after.isZero() ? "Rupture de stock" : "Stock faible",
+          message: product.name + (after.isZero() ? " est en rupture." : " atteint son seuil d’alerte."),
+          entityType: "Product", entityId: product.id,
+        },
+      });
+    }
     await tx.auditLog.create({
       data: {
         actorId: actor.id, action: "STOCK_ADJUSTMENT", entityType: "StockMovement",
