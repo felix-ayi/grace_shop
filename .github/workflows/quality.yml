@@ -2,8 +2,12 @@ name: Quality checks
 
 on:
   pull_request:
-  push:
-    branches: [main, "feature/**"]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
