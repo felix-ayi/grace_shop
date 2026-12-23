@@ -52,7 +52,7 @@ export async function performInventory(actor:AuthenticatedUser,input:unknown){
    changedCount++;totalVariance=totalVariance.plus(variance);
    await tx.product.update({where:{id:product.id},data:{quantityOnHand:counted}});
    await tx.stockMovement.create({
-    data:{productId:product.id,createdById:actor.id,type:"ADJUSTMENT",quantity:variance,stockBefore:systemQuantity,stockAfter:counted,unitCost:product.purchasePrice,reason:"Inventaire "+session.id+": "+parsed.data.reason},
+    data:{productId:product.id,createdById:actor.id,type:"ADJUSTMENT",quantity:variance.abs(),stockBefore:systemQuantity,stockAfter:counted,unitCost:product.purchasePrice,reason:"Inventaire "+session.id+": "+parsed.data.reason},
    });
    if(counted.lte(product.alertThreshold)){
     const recipients=await tx.user.findMany({where:{status:"ACTIVE",role:{permissions:{some:{permission:{key:"stock:manage"}}}}},select:{id:true}});
