@@ -122,6 +122,8 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
       select: { id: true },
     });
 
+    if (!session) throw new Error("Ouvrez une session de caisse avant d’encaisser une vente.");
+
     const sale = await tx.sale.create({
       data: {
         cashierId: actor.id,
