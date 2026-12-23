@@ -45,7 +45,9 @@ export const getCurrentUser = cache(
     const session = await prisma.session.findUnique({
       where: { tokenHash: hashSessionToken(token) },
       select: {
+        id: true,
         expiresAt: true,
+        lastSeenAt: true,
         revokedAt: true,
         user: {
           select: {
@@ -73,6 +75,15 @@ export const getCurrentUser = cache(
       session.user.status !== "ACTIVE"
     ) {
       return null;
+    }
+
+    const now = new Date();
+    if (!session.lastSeenAt || now.getTime() - session.lastSeenAt.getTime() > 5 * 60 * 1000) {
+      const touched = await prisma.session.updateMany({
+        where: { id: session.id, revokedAt: null },
+        data: { lastSeenAt: now },
+      });
+      if (touched.count !== 1) return null;
     }
 
     return {
