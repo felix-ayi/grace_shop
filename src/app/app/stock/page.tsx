@@ -1,0 +1,29 @@
+import { LogOut } from "lucide-react";
+import { requirePagePermission } from "@/server/auth/dal";
+import { hasPermission } from "@/server/auth/permission-catalog";
+import { listStockOverview } from "@/server/services/stock-service";
+import StockClient from "./stock-client";
+
+export default async function StockPage() {
+  const user = await requirePagePermission("stock:read");
+  const data = await listStockOverview(hasPermission(user.permissions, "products:cost:read"));
+  return (
+    <main className="app-shell">
+      <header className="app-header catalog-app-header">
+        <a className="brand-lockup catalog-brand-link" href="/app">
+          <span className="brand-mark" aria-hidden="true">LG</span>
+          <span><span className="brand-name">LA GRÂCE SHOP</span><span className="brand-product">SMART BOUTIQUE</span></span>
+        </a>
+        <nav className="catalog-nav" aria-label="Navigation principale">
+          <a href="/app">Tableau de bord</a>
+          <a href="/app/products">Produits</a>
+          <a href="/app/stock" aria-current="page">Stock</a>
+        </nav>
+        <form action="/api/auth/logout" method="post">
+          <button className="app-logout" type="submit"><LogOut size={17} aria-hidden="true" />Déconnexion</button>
+        </form>
+      </header>
+      <StockClient initial={data} canManage={hasPermission(user.permissions, "stock:manage")} />
+    </main>
+  );
+}
