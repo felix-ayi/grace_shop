@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { requirePagePermission } from "@/server/auth/dal";
 import { hasPermission } from "@/server/auth/permission-catalog";
 import { listPosProducts, listRecentSales } from "@/server/services/sales-service";
+import { getCashOverview } from "@/server/services/cash-service";
 import SalesClient from "./sales-client";
 
 export default function SalesPage() {
@@ -34,9 +35,10 @@ export default function SalesPage() {
 
 async function SalesContent() {
   const actor = await requirePagePermission("sales:create");
-  const [products, sales] = await Promise.all([
+  const [products, sales, cash] = await Promise.all([
     listPosProducts(),
     listRecentSales(30, hasPermission(actor.permissions, "sales:read:all") ? undefined : actor.id),
+    getCashOverview(actor),
   ]);
-  return <SalesClient products={products} sales={sales} canDiscount={hasPermission(actor.permissions, "discount:apply")} />;
+  return <SalesClient products={products} sales={sales} cashOpen={Boolean(cash.session)} canDiscount={hasPermission(actor.permissions, "discount:apply")} />;
 }
