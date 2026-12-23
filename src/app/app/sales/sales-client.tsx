@@ -98,7 +98,7 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
       </section>
       {completed ? <section className="sales-success" role="status">
         <div><strong>Vente enregistrée avec succès</strong><span>Reçu n° {completed.receiptNumber ?? "—"} · {formatXof(completed.total)}</span></div>
-        <a className="catalog-primary-button" href={\`/app/sales/receipt/\${completed.saleId}\`}>Afficher et imprimer le reçu</a>
+        <a className="catalog-primary-button" href={`/app/sales/receipt/${completed.saleId}`}>Afficher et imprimer le reçu</a>
         <button type="button" className="catalog-secondary-button" onClick={() => window.location.reload()}>Nouvelle vente</button>
       </section> : null}
       <div className="sales-layout">
@@ -117,9 +117,9 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
           <div className="sales-cart-lines">
             {cart.map((line) => <div className="sales-cart-line" key={line.product.id}>
               <div className="sales-cart-line-name"><strong>{line.product.name}</strong><small>{formatXof(line.product.salePrice)} / {unitLabels[line.product.unit] ?? line.product.unit.toLowerCase()}</small></div>
-              <input aria-label={\`Quantité de \${line.product.name}\`} inputMode="decimal" value={line.quantity} onChange={(e) => updateQuantity(line.product.id, e.target.value)} required/>
+              <input aria-label={`Quantité de ${line.product.name}`} inputMode="decimal" value={line.quantity} onChange={(e) => updateQuantity(line.product.id, e.target.value)} required/>
               <strong>{formatXof(new Decimal(line.product.salePrice).mul(/^\d+(?:\.\d{1,3})?$/.test(line.quantity.replace(",", ".")) ? line.quantity.replace(",", ".") : "0").toDecimalPlaces(0, Decimal.ROUND_HALF_UP))}</strong>
-              <button type="button" aria-label={\`Retirer \${line.product.name}\`} onClick={() => setCart((current) => current.filter((x) => x.product.id !== line.product.id))}><Trash2 size={16}/></button>
+              <button type="button" aria-label={`Retirer ${line.product.name}`} onClick={() => setCart((current) => current.filter((x) => x.product.id !== line.product.id))}><Trash2 size={16}/></button>
             </div>)}
             {cart.length === 0 ? <div className="sales-empty-cart"><ShoppingCart size={26}/><span>Le panier est vide</span><small>Ajoutez des produits pour commencer.</small></div> : null}
           </div>
@@ -145,7 +145,7 @@ export default function SalesClient({ products, sales, canDiscount }: Props) {
       <section className="stock-table-panel sales-history">
         <div className="sales-panel-title"><div><p className="eyebrow">Activité récente</p><h2>Dernières ventes</h2></div><span>{sales.length} transactions</span></div>
         <div className="stock-table-scroll"><table className="stock-table"><thead><tr><th>Reçu</th><th>Date</th><th>Caissier</th><th>Articles</th><th>Paiement</th><th>Total</th><th></th></tr></thead><tbody>
-          {sales.map((sale) => <tr key={sale.id}><td>#{sale.receiptNumber}</td><td>{new Intl.DateTimeFormat("fr-TG", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Lome" }).format(new Date(sale.createdAt))}</td><td>{sale.cashier}</td><td>{sale.items.reduce((n, item) => n + Number(item.quantity), 0)}</td><td>{[...new Set(sale.payments.map((p) => methodLabels[p.method] ?? p.method))].join(" + ")}</td><td><strong>{formatXof(sale.total)}</strong></td><td><a href={\`/app/sales/receipt/\${sale.id}\`}>Reçu</a></td></tr>)}
+          {sales.map((sale) => <tr key={sale.id}><td>#{sale.receiptNumber}</td><td>{new Intl.DateTimeFormat("fr-TG", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Lome" }).format(new Date(sale.createdAt))}</td><td>{sale.cashier}</td><td>{sale.items.reduce((n, item) => n + Number(item.quantity), 0)}</td><td>{[...new Set(sale.payments.map((p) => methodLabels[p.method] ?? p.method))].join(" + ")}</td><td><strong>{formatXof(sale.total)}</strong></td><td><a href={`/app/sales/receipt/${sale.id}`}>Reçu</a></td></tr>)}
           {sales.length === 0 ? <tr><td colSpan={7}>Aucune vente enregistrée.</td></tr> : null}
         </tbody></table></div>
       </section>
