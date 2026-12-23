@@ -21,7 +21,7 @@ type Props = { products: Product[]; sales: Sale[]; canDiscount: boolean };
 const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
-export default function SalesClient({ products, sales }: Props) {
+export default function SalesClient({ products, sales, canDiscount }: Props) {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState("0");
@@ -55,12 +55,6 @@ export default function SalesClient({ products, sales }: Props) {
 
   function updatePayment(index: number, patch: Partial<PaymentLine>) {
     setPayments((current) => current.map((line, i) => i === index ? { ...line, ...patch } : line));
-  }
-
-  function synchronizeSinglePayment(nextTotal: string) {
-    setPayments((current) => current.length === 1
-      ? [{ ...current[0], amount: nextTotal, cashReceived: current[0].method === "CASH" ? nextTotal : "0" }]
-      : current);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -130,7 +124,7 @@ export default function SalesClient({ products, sales }: Props) {
             {cart.length === 0 ? <div className="sales-empty-cart"><ShoppingCart size={26}/><span>Le panier est vide</span><small>Ajoutez des produits pour commencer.</small></div> : null}
           </div>
           <div className="sales-totals"><div><span>Sous-total</span><strong>{formatXof(subtotal)}</strong></div>
-            <label><span>Remise (FCFA)</span><input inputMode="numeric" value={discount} onChange={(e) => { setDiscount(e.target.value); }} disabled={!true}/></label>
+            <label><span>Remise (FCFA)</span><input inputMode="numeric" value={discount} onChange={(e) => { setDiscount(e.target.value); }} disabled={!canDiscount}/></label>
             <div className="sales-grand-total"><span>Total à payer</span><strong>{formatXof(total)}</strong></div>
           </div>
           <div className="sales-payment-section">
