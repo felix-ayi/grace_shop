@@ -82,7 +82,7 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
 
     const products = [];
     for (const item of [...parsed.data.items].sort((a, b) => a.productId.localeCompare(b.productId))) {
-      await tx.$queryRaw\`SELECT "id" FROM "Product" WHERE "id" = \${item.productId}::uuid FOR UPDATE\`;
+      await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${item.productId}::uuid FOR UPDATE`;
       const product = await tx.product.findUnique({ where: { id: item.productId } });
       if (!product || !product.isActive || product.archivedAt) throw new Error("Un produit du panier n’est plus disponible.");
       const quantity = decimal(item.quantity);
