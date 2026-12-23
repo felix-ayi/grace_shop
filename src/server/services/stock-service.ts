@@ -117,6 +117,17 @@ export async function receiveStock(actor: AuthenticatedUser, input: unknown) {
           unitCost: cost, reason: parsed.data.reason || "Réapprovisionnement",
         },
       });
+      if (after.lte(product.alertThreshold)) {
+        await tx.notification.create({
+          data: {
+            userId: actor.id,
+            type: after.isZero() ? "OUT_OF_STOCK" : "LOW_STOCK",
+            title: after.isZero() ? "Rupture de stock" : "Stock faible",
+            message: product.name + (after.isZero() ? " est en rupture." : " reste sous son seuil d’alerte."),
+            entityType: "Product", entityId: product.id,
+          },
+        });
+      }
       totalCost = totalCost.plus(quantity.mul(cost));
     }
     await tx.stockReceipt.update({ where: { id: receipt.id }, data: { totalCost } });
