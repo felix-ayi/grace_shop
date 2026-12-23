@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import ServiceWorkerRegistration from "./service-worker-registration";
+import OfflineStatus from "./offline-status";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${inter.variable} ${manrope.variable}`}>
-      <body><ServiceWorkerRegistration />{children}</body>
+      <body><ServiceWorkerRegistration /><OfflineStatus />{children}</body>
     </html>
   );
 }
