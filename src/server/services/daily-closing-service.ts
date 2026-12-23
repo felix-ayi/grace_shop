@@ -61,6 +61,9 @@ export async function submitDailyClosing(actor:AuthenticatedUser,input:unknown){
  return prisma.$transaction(async tx=>{
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
   const existing=await tx.dailyClosing.findUnique({where:{businessDate}});
+  const endExclusive=new Date(businessDate.getTime()+24*60*60*1000);
+  const openSessions=await tx.cashSession.count({where:{status:"OPEN",openedAt:{lt:endExclusive}}});
+  if(openSessions>0)throw new Error("Fermez toutes les sessions de caisse ouvertes avant la clôture journalière.");
   const current=await metrics(tx,parsed.data.businessDate);
   const counted=new Decimal(parsed.data.countedCash);
   const expectedCash=new Decimal(current.expectedCash);
