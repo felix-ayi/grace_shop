@@ -4,7 +4,19 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpDown, PackagePlus } from "lucide-react";
 import { formatQuantity } from "@/lib/format";
 
-type StockData = Awaited<ReturnType<typeof import("@/server/services/stock-service").listStockOverview>>;
+type StockData = {
+  products: Array<{
+    id: string; name: string; reference: string; unit: string;
+    category: { name: string }; quantityOnHand: string; alertThreshold: string;
+    stockState: "out" | "low" | "ok"; purchasePrice?: string;
+  }>;
+  movements: Array<{
+    id: string; productName: string; reference: string; unit: string;
+    type: string; quantity: string; stockBefore: string; stockAfter: string;
+    reason: string | null; occurredAt: Date | string; createdBy: string;
+    unitCost?: string | null;
+  }>;
+};
 type Props = { initial: StockData; canManage: boolean };
 
 const movementLabels: Record<string, string> = {
