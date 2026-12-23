@@ -5,8 +5,9 @@ import { adjustStock, listStockOverview, receiveStock } from "@/server/services/
 
 export async function GET() {
   try {
-    await requireApiPermission("stock:read");
-    return NextResponse.json(await listStockOverview());
+    const actor = await requireApiPermission("stock:read");
+    const canViewCost = actor.permissions.includes("products:cost:read");
+    return NextResponse.json(await listStockOverview(canViewCost));
   } catch (error) {
     return stockError(error);
   }
