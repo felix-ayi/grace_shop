@@ -18,7 +18,7 @@ export default function StockPage({ searchParams }: StockPageProps) {
         <nav className="catalog-nav" aria-label="Navigation principale">
           <a href="/app">Tableau de bord</a>
           <a href="/app/products">Produits</a>
-          <a href="/app/stock" aria-current="page">Stock</a>
+          <a href="/app/stock" aria-current="page">Stock</a><a href="/app/stock/inventory">Inventaire</a>
           <a href="/app/sales">Caisse</a>
           <a href="/app/expenses">Dépenses</a>
           <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
