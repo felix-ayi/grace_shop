@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import { isSameOrigin } from "@/server/auth/env";
+import { requireApiPermission } from "@/server/auth/dal";
+import { cashSessionSchema } from "@/lib/cash-validation";
+import { closeCashSession, getCashOverview, openCashSession } from "@/server/services/cash-service";
+
+export async function GET() {
+  try {
+    const actor = await requireApiPermission("sales:create");
+    return NextResponse.json(await getCashOverview(actor));
+  } catch (error) {
+    return apiError(error);
+  }
+}
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Origine de requête non autorisée." }, { status: 403 });
+  try {
+    const body = cashSessionSchema.parse(await request.json());
+    if (body.action === "OPEN") {
+      const actor = await requireApiPermission("sales:create");
+      return NextResponse.json(await openCashSession(actor, body.openingFloat), { status: 201 });
+    }
+    const actor = await requireApiPermission("cash:close");
+    return NextResponse.json(await closeCashSession(actor, body), { status: 200 });
+  } catch (error) {
+    return apiError(error);
+  }
+}
+function apiError(error: unknown) {
+  if (typeof error === "object" && error !== null && "name" in error) {
+    if (error.name === "AuthenticationRequiredError") return NextResponse.json({ error: "Session requise." }, { status: 401 });
+    if (error.name === "AuthorizationDeniedError") return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+  }
+  const message = error instanceof Error ? error.message : "Impossible de traiter la caisse.";
+  const status = /invalide|positif|ouverte|introuvable|obligatoire/i.test(message) ? 400 : 500;
+  return NextResponse.json({ error: message }, { status });
+}
