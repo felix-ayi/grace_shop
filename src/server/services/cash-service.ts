@@ -41,7 +41,7 @@ export async function openCashSession(actor: AuthenticatedUser, openingFloatInpu
     throw new Error("Le fond de caisse doit être un montant entier positif ou nul.");
   }
   return transaction(async (tx) => {
-    await tx.$queryRaw\`SELECT pg_advisory_xact_lock(hashtext(\${actor.id})::bigint)\`;
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${actor.id})::bigint)`;
     const existing = await tx.cashSession.findFirst({
       where: { openedById: actor.id, status: "OPEN" },
       select: { id: true },
@@ -70,7 +70,7 @@ export async function closeCashSession(actor: AuthenticatedUser, input: unknown)
   }
   const reason = typeof value.reason === "string" ? value.reason.trim() : "";
   return transaction(async (tx) => {
-    await tx.$queryRaw\`SELECT "id" FROM "CashSession" WHERE "id" = \${value.sessionId}::uuid FOR UPDATE\`;
+    await tx.$queryRaw`SELECT "id" FROM "CashSession" WHERE "id" = ${value.sessionId}::uuid FOR UPDATE`;
     const session = await tx.cashSession.findFirst({
       where: { id: value.sessionId, openedById: actor.id, status: "OPEN" },
     });
