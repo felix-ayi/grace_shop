@@ -16,7 +16,7 @@ export default function RefundsClient({initial,canRequest,canProcess}:{initial:D
   const [success,setSuccess]=useState("");
   const [refundMethods,setRefundMethods]=useState<Record<string,"CASH"|"TMONEY"|"FLOOZ">>({});
   async function send(body:Record<string,unknown>){
-    setBusy(body.action);setError("");setSuccess("");
+    setBusy(typeof body.action === "string" ? body.action : "");setError("");setSuccess("");
     try{const response=await fetch("/api/refunds",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const result=await response.json();if(!response.ok)throw new Error(result.error||"Opération impossible.");
       setSuccess(body.action==="REQUEST"?"Demande envoyée au responsable.":"Décision enregistrée.");window.location.reload();
