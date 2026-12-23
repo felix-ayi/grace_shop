@@ -11,7 +11,7 @@ export async function GET() {
   } catch (error) {
     if (error instanceof AuthorizationDeniedError) {
       try {
-        const actor = await requireApiPermission("sales:read:all");
+        await requireApiPermission("sales:read:all");
         return NextResponse.json(await listRecentSales(50));
       } catch (nested) {
         return apiError(nested);
