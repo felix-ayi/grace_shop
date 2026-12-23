@@ -103,6 +103,11 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
   const parsed = refundProcessSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Décision de remboursement invalide.");
   return serializable(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
+    const now = new Date();
+    const businessDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const closedDay = await tx.dailyClosing.findUnique({ where: { businessDate }, select: { id: true } });
+    if (closedDay) throw new Error("La journée est clôturée. Le remboursement doit être traité avant la clôture journalière.");
     const refundHead = await tx.refund.findUnique({ where: { id: parsed.data.refundId }, select: { saleId: true } });
     if (!refundHead) throw new Error("Demande de remboursement introuvable.");
     await tx.$queryRaw`SELECT "id" FROM "Sale" WHERE "id" = ${refundHead.saleId}::uuid FOR UPDATE`;
