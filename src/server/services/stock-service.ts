@@ -158,7 +158,7 @@ export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
     const movement = await tx.stockMovement.create({
       data: {
         productId: product.id, createdById: actor.id, type: parsed.data.type,
-        quantity: parsed.data.direction === "DECREASE" ? quantity.negated() : quantity,
+        quantity,
         stockBefore: before, stockAfter: after, unitCost: product.purchasePrice,
         reason: parsed.data.reason,
       },
