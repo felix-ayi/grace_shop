@@ -6,7 +6,10 @@ const baseUrl =
 async function main() {
   const home = await fetch(new URL("/", baseUrl));
   assert.equal(home.status, 200, "La page d’accueil doit répondre 200.");
-  console.info("OK  /");
+  assert.equal(home.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(home.headers.get("x-frame-options"), "DENY");
+  assert.equal(home.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+  console.info("OK  / et en-têtes de sécurité");
 
   const login = await fetch(new URL("/login", baseUrl));
   assert.equal(login.status, 200, "La page de connexion doit répondre 200.");

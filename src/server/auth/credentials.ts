@@ -73,6 +73,7 @@ async function registerAttempt(keyHash: string): Promise<boolean> {
 
 export async function authenticateCredentials(
   rawCredentials: unknown,
+  metadata?: { userAgent?: string | null },
 ): Promise<{ token: string; expiresAt: Date } | null> {
   const parsed = loginCredentialsSchema.safeParse(rawCredentials);
 
@@ -141,6 +142,7 @@ export async function authenticateCredentials(
         userId: user.id,
         tokenHash: hashSessionToken(token),
         expiresAt,
+        userAgent: metadata?.userAgent?.slice(0, 500) ?? null,
       },
     });
     await transaction.loginHistory.create({

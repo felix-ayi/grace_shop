@@ -22,6 +22,7 @@ import DashboardPeriodFilter from "./dashboard-period-filter";
 import { formatQuantity, formatXof } from "@/lib/format";
 import { requirePagePermission } from "@/server/auth/dal";
 import { SYSTEM_ROLES } from "@/server/auth/permission-catalog";
+import AdminNavLinks from "./admin-nav-links";
 import {
   resolveDashboardRange,
   toDateKey,
@@ -53,7 +54,12 @@ export default function AppHomePage({ searchParams }: AppHomeProps) {
           <nav className="catalog-nav" aria-label="Navigation principale">
             <a href="/app" aria-current="page">Tableau de bord</a>
             <a href="/app/products">Produits</a>
-          </nav>
+            <a href="/app/stock">Stock</a>
+          <a href="/app/sales">Caisse</a>
+          <a href="/app/expenses">Dépenses</a>
+          <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
+          <a href="/app/notifications">Notifications</a><Suspense fallback={null}><AdminNavLinks /></Suspense>
+          <a href="/app/closing">Clôture journalière</a></nav>
           <form action="/api/auth/logout" method="post">
             <button className="app-logout" type="submit">
               <LogOut size={17} aria-hidden="true" />

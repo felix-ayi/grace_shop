@@ -26,7 +26,11 @@ export default function ProductsPage({ searchParams }: ProductsPageProps) {
         <nav className="catalog-nav" aria-label="Navigation principale">
           <a href="/app">Tableau de bord</a>
           <a href="/app/products" aria-current="page">Produits</a>
-        </nav>
+          <a href="/app/stock">Stock</a>
+          <a href="/app/sales">Caisse</a>
+          <a href="/app/expenses">Dépenses</a>
+          <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
+        <a href="/app/notifications">Notifications</a><a href="/app/closing">Clôture journalière</a></nav>
         <form action="/api/auth/logout" method="post">
           <button className="app-logout" type="submit">
             <LogOut size={17} aria-hidden="true" />
