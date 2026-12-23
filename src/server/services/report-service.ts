@@ -1,5 +1,6 @@
 import "server-only";
 import Decimal from "decimal.js";
+import type { Prisma } from "@/generated/prisma/client";
 import type { AuthenticatedUser } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 
@@ -24,9 +25,9 @@ export async function getReportData(actor: AuthenticatedUser, startInput?: strin
   const canReadAll = actor.permissions.includes("reports:read:partial") || actor.permissions.includes("reports:read:full");
   const canViewExpenses = actor.permissions.includes("expenses:read");
   const canViewProfit = actor.permissions.includes("reports:read:full");
-  const saleWhere = {
+  const saleWhere: Prisma.SaleWhereInput = {
     createdAt: { gte: start, lt: endExclusive },
-    status: { in: ["COMPLETED", "PARTIALLY_REFUNDED", "REFUNDED"] as const },
+    status: { in: ["COMPLETED", "PARTIALLY_REFUNDED", "REFUNDED"] },
     ...(canReadAll ? {} : { cashierId: actor.id }),
   };
   const [sales, items, payments, expenses, topProducts] = await Promise.all([
@@ -47,27 +48,27 @@ export async function getReportData(actor: AuthenticatedUser, startInput?: strin
     }),
   ]);
 
-  const grossSales = sales._sum.total ?? new Decimal(0);
-  const refunds = sales._sum.refundedAmount ?? new Decimal(0);
+  const grossSales = sales._sum?.total ?? new Decimal(0);
+  const refunds = sales._sum?.refundedAmount ?? new Decimal(0);
   const revenue = grossSales.minus(refunds);
-  const expenseTotal = expenses?._sum.amount ?? new Decimal(0);
+  const expenseTotal = expenses?._sum?.amount ?? new Decimal(0);
   return {
     period: { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) },
     canViewExpenses,
     canViewProfit,
-    salesCount: sales._count._all,
+    salesCount: sales._count && typeof sales._count !== "boolean" ? sales._count._all ?? 0 : 0,
     grossSales: grossSales.toString(),
     refunds: refunds.toString(),
     revenue: revenue.toString(),
-    quantitySold: (items._sum.quantity ?? new Decimal(0)).toString(),
+    quantitySold: (items._sum?.quantity ?? new Decimal(0)).toString(),
     expenses: expenses ? expenseTotal.toString() : null,
-    expenseCount: expenses?._count._all ?? null,
+    expenseCount: expenses?._count && typeof expenses._count !== "boolean" ? expenses._count._all ?? null : null,
     estimatedResult: canViewProfit ? revenue.minus(expenseTotal).toString() : null,
-    payments: payments.map((payment) => ({ method: payment.method, amount: (payment._sum.amount ?? new Decimal(0)).toString() })),
+    payments: payments.map((payment) => ({ method: payment.method, amount: (payment._sum?.amount ?? new Decimal(0)).toString() })),
     topProducts: topProducts.map((item) => ({
       id: item.productId, name: item.productName,
-      quantity: (item._sum.quantity ?? new Decimal(0)).toString(),
-      revenue: (item._sum.lineTotal ?? new Decimal(0)).toString(),
+      quantity: (item._sum?.quantity ?? new Decimal(0)).toString(),
+      revenue: (item._sum?.lineTotal ?? new Decimal(0)).toString(),
     })),
   };
 }
