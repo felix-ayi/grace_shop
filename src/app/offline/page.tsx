@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function OfflinePage() {
   return (
     <main className="setup-shell">
@@ -10,7 +12,7 @@ export default function OfflinePage() {
             peuvent pas être enregistrés sans connexion au serveur. Rétablissez
             votre connexion puis rechargez cette page.
           </p>
-          <a className="home-login-button" href="/">Réessayer</a>
+          <Link className="home-login-button" href="/">Réessayer</Link>
         </div>
         <aside className="setup-aside">
           <div><p className="aside-kicker">LA GRÂCE SHOP</p><h2>Vos données restent protégées.</h2></div>
