@@ -18,5 +18,5 @@ export default function CashPage() {
 async function CashContent() {
   const actor = await requirePagePermission("sales:create");
   const data = await getCashOverview(actor);
-  return <CashClient initial={data.session} canClose={hasPermission(actor.permissions,"cash:close")} />;
+  return <CashClient initial={data.session} canClose={hasPermission(actor.permissions,"cash:close") || hasPermission(actor.permissions,"cash:close:own")} />;
 }
