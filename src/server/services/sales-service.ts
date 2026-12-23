@@ -170,7 +170,7 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
           createdById: actor.id,
           saleItemId: saleItem.id,
           type: "SALE",
-          quantity: quantity.negated(),
+          quantity,
           stockBefore: before,
           stockAfter: after,
           unitCost: product.purchasePrice,
