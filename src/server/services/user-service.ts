@@ -14,7 +14,7 @@ export async function listManagedUsers() {
       sessions: {
         where: { revokedAt: null, expiresAt: { gt: new Date() } },
         orderBy: { lastSeenAt: "desc" },
-        select: { id: true, createdAt: true, lastSeenAt: true, expiresAt: true },
+        select: { id: true, createdAt: true, lastSeenAt: true, expiresAt: true, userAgent: true },
       },
     },
   });
