@@ -1,0 +1,2 @@
+INSERT INTO "Permission" ("id", "key", "description", "createdAt") VALUES (gen_random_uuid(), 'cash:close:own', 'Clôturer sa propre session de caisse.', CURRENT_TIMESTAMP) ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "RolePermission" ("roleId", "permissionId") SELECT r."id", p."id" FROM "Role" r CROSS JOIN "Permission" p WHERE r."key" = 'EMPLOYEE' AND p."key" = 'cash:close:own' ON CONFLICT DO NOTHING;
