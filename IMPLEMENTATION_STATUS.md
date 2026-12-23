@@ -200,3 +200,26 @@ liées aux ventes et retours, inventaires, seuils d’alerte et corrections
 justifiées avec transactions atomiques. Dès que Docker sera disponible,
 appliquer la migration sur une base vierge, exécuter le seed, créer un compte
 de test et vérifier en intégration les parcours catalogue, stock et permissions.
+
+
+## Module stock — première livraison sur la branche `feature/stock-operations`
+
+### Réalisé dans cette branche
+
+- Écran `/app/stock` : état des références, seuils, ruptures et historique récent.
+- Entrées de stock sans fournisseur, avec motif, coût unitaire en FCFA et mouvement traçable.
+- Mise à jour du coût d’achat moyen pondéré à chaque réception.
+- Ajustements d’inventaire, pertes et produits endommagés, avec motif obligatoire et contrôle du stock négatif.
+- Transactions sérialisables, verrouillage de la ligne produit et reprise limitée des conflits Prisma P2034.
+- API protégée par les permissions `stock:read` et `stock:manage`.
+- Coûts d’achat et coûts des mouvements masqués aux comptes sans permission `products:cost:read`.
+- Tests unitaires de validation des entrées et ajustements.
+
+### À vérifier avant de considérer le module validé
+
+- Exécuter typecheck, lint, tests et build dans un environnement Node 24 avec les dépendances installées.
+- Exécuter les tests d’intégration sur PostgreSQL natif, notamment les entrées simultanées et les ajustements concurrents.
+- Compléter les inventaires physiques avec comptage par lots et clôture d’inventaire ; le présent écran ne couvre pas encore ce workflow.
+- Ajouter la pagination et les filtres avancés de l’historique des mouvements.
+
+> Cette livraison est une première tranche fonctionnelle du stock. Elle ne constitue pas une validation de production.
