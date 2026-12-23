@@ -20,7 +20,7 @@ async function lockProduct(tx: Prisma.TransactionClient, productId: string) {
   return product;
 }
 
-export async function listStockOverview() {
+export async function listStockOverview(canViewCost = false) {
   const [products, movements] = await Promise.all([
     prisma.product.findMany({
       where: { isActive: true, archivedAt: null },
