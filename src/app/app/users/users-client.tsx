@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 
 type Role={key:string;label:string;description:string};
-type User={id:string;username:string;fullName:string;status:"ACTIVE"|"DISABLED";createdAt:Date|string;lastLoginAt:Date|string|null;role:{key:string;label:string};sessions:{id:string;createdAt:Date|string;lastSeenAt:Date|string|null;expiresAt:Date|string}[]};
+type User={id:string;username:string;fullName:string;status:"ACTIVE"|"DISABLED";createdAt:Date|string;lastLoginAt:Date|string|null;role:{key:string;label:string};sessions:{id:string;createdAt:Date|string;lastSeenAt:Date|string|null;expiresAt:Date|string;userAgent:string|null}[]};
 type Data={roles:Role[];users:User[]};
 export default function UsersClient({initial}:{initial:Data}){
  const [fullName,setFullName]=useState("");const [username,setUsername]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [roleKey,setRoleKey]=useState("EMPLOYEE");
@@ -52,7 +52,7 @@ export default function UsersClient({initial}:{initial:Data}){
       <button className="catalog-primary-button" disabled={!!busy}>Confirmer la réinitialisation</button>
      </form>:null}
     <details className="user-sessions"><summary>Consulter les sessions actives</summary>
-      {user.sessions.length?user.sessions.map(session=><div key={session.id}><span>Ouverte le {new Intl.DateTimeFormat("fr-TG",{dateStyle:"short",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(session.createdAt))}</span><small>Dernière activité : {session.lastSeenAt?new Intl.DateTimeFormat("fr-TG",{dateStyle:"short",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(session.lastSeenAt)):"Non renseignée"}</small></div>):<p>Aucune session active.</p>}
+      {user.sessions.length?user.sessions.map(session=><div key={session.id}><span>Ouverte le {new Intl.DateTimeFormat("fr-TG",{dateStyle:"short",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(session.createdAt))}</span><small>Dernière activité : {session.lastSeenAt?new Intl.DateTimeFormat("fr-TG",{dateStyle:"short",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(session.lastSeenAt)):"Non renseignée"}</small><small>Appareil : {session.userAgent??"Navigateur non identifié"}</small></div>):<p>Aucune session active.</p>}
     </details>
    </article>)}
   </section>
