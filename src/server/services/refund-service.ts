@@ -44,7 +44,7 @@ export async function getRefundPageData(actor: AuthenticatedUser, canReadAll: bo
     refunds: refunds.map((refund) => ({
       id: refund.id, saleId: refund.sale.id, receiptNumber: refund.sale.receipt?.number.toString() ?? "—",
       cashier: refund.sale.cashier.fullName, requestedBy: refund.createdBy.fullName,
-      status: refund.status, amount: refund.amount.toString(), reason: refund.reason, createdAt: refund.createdAt,
+      status: refund.status, amount: refund.amount.toString(), reason: refund.reason, refundMethod: refund.refundMethod, createdAt: refund.createdAt,
       items: refund.items.map((item) => ({ name: item.saleItem.productName, reference: item.saleItem.productRef, quantity: item.quantity.toString(), amount: item.amount.toString() })),
     })),
   };
@@ -142,7 +142,7 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
       where: { id: refund.saleId },
       data: { refundedAmount, status: refundedAmount.gte(refund.sale.total) ? "REFUNDED" : "PARTIALLY_REFUNDED" },
     });
-    await tx.refund.update({ where: { id: refund.id }, data: { status: "COMPLETED", processedAt: new Date() } });
+    await tx.refund.update({ where: { id: refund.id }, data: { status: "COMPLETED", refundMethod: parsed.data.paymentMethod, processedAt: new Date() } });
     await tx.notification.create({
       data: {
         userId: refund.sale.cashierId, type: "REFUND", title: "Remboursement traité",
