@@ -125,7 +125,9 @@ créé.
 - `npm run db:validate` : validation du schéma
 - `npm run db:migrate` : migration locale (après création du schéma)
 - `npm run db:deploy` : application des migrations déployées
-- `npm run db:studio` : interface Prisma Studio (après création du schéma)\n- `GET/POST /api/stock` : consultation, entrées et ajustements de stock (session et permissions requises)\n- `/app/stock` : suivi des quantités et mouvements
+- `npm run db:studio` : interface Prisma Studio (après création du schéma)
+- `GET/POST /api/stock` : consultation, entrées et ajustements de stock (session et permissions requises)
+- `/app/stock` : suivi des quantités et mouvements
 - `npm run db:seed` : configuration minimale de boutique et catégories
 
 ## Authentification et permissions
