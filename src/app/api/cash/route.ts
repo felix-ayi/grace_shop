@@ -38,6 +38,6 @@ function apiError(error: unknown) {
     if (error.name === "AuthorizationDeniedError") return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   }
   const message = error instanceof Error ? error.message : "Impossible de traiter la caisse.";
-  const status = /invalide|positif|ouverte|introuvable|obligatoire/i.test(message) ? 400 : 500;
+  const status = /invalide|positif|ouverte|introuvable|obligatoire|clôturée|journée/i.test(message) ? 400 : 500;
   return NextResponse.json({ error: message }, { status });
 }
