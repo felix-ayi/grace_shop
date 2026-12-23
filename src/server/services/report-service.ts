@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 function parseDate(value: string | undefined, fallback: Date): Date {
   if (!value) return fallback;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Date de rapport invalide.");
-  const parsed = new Date(\`\${value}T00:00:00.000Z\`);
+  const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) throw new Error("Date de rapport invalide.");
   return parsed;
 }
@@ -74,10 +74,10 @@ export async function getReportData(actor: AuthenticatedUser, startInput?: strin
 
 export async function exportReportCsv(actor: AuthenticatedUser, start?: string, end?: string) {
   const report = await getReportData(actor, start, end);
-  const safe = (value: string) => /^[=+\-@\t\r]/.test(value) ? \`'\${value}\` : value;
+  const safe = (value: string) => /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   const rows = [
     ["Rapport LA GRÂCE SHOP", ""],
-    ["Période", \`\${report.period.start} au \${report.period.end}\`],
+    ["Période", `${report.period.start} au ${report.period.end}`],
     ["Nombre de ventes", String(report.salesCount)],
     ["Chiffre d’affaires brut (FCFA)", report.grossSales],
     ["Remboursements (FCFA)", report.refunds],
@@ -92,5 +92,5 @@ export async function exportReportCsv(actor: AuthenticatedUser, start?: string, 
     ["Meilleurs produits", "Quantité", "Chiffre d’affaires (FCFA)"],
     ...report.topProducts.map((p) => [safe(p.name), p.quantity, p.revenue]),
   ];
-  return "\uFEFF" + rows.map((row) => row.map((cell) => \`"\${String(cell ?? "").replace(/"/g, '""')}"\`).join(";")).join("\r\n");
+  return "\uFEFF" + rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
 }
