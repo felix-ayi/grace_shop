@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Download, Printer } from "lucide-react";
 import { formatQuantity, formatXof } from "@/lib/format";
 
@@ -10,7 +11,8 @@ type Data={
 const paymentLabels:Record<string,string>={CASH:"Espèces",TMONEY:"TMoney",FLOOZ:"Flooz"};
 export default function ReportsClient({initial}:{initial:Data}){
  const [start,setStart]=useState(initial.period.start);const [end,setEnd]=useState(initial.period.end);
- function apply(){window.location.assign(`/app/reports?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`);}
+ const router=useRouter();
+ function apply(){router.push(`/app/reports?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`);}
  const exportUrl=`/api/reports/export?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
  return <div className="reports-page">
   <section className="catalog-heading"><div><p className="eyebrow">Analyse de l’activité</p><h1>Rapports</h1><p className="catalog-count">Synthèse des ventes et indicateurs de la boutique.</p></div><div className="report-actions"><a className="catalog-secondary-button" href={exportUrl}><Download size={16}/>Exporter CSV</a><button className="catalog-primary-button" type="button" onClick={()=>window.print()}><Printer size={16}/>Imprimer / PDF</button></div></section>
