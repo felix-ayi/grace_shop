@@ -24,6 +24,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   const session = await authenticateCredentials({
     username: formData.get("username"),
     password: formData.get("password"),
+  }, {
+    userAgent: request.headers.get("user-agent"),
   });
 
   if (!session) {
