@@ -25,8 +25,8 @@ export default function CashClient({initial,canClose}:{initial:Session;canClose:
     <section className="catalog-heading"><div><p className="eyebrow">Gestion du tiroir-caisse</p><h1>Ouverture et clôture</h1><p className="catalog-count">Suivez le fond initial, les espèces encaissées et l’écart de caisse.</p></div></section>
     {session?<section className="stock-operation-panel">
       <div className="cash-status"><span className="cash-live-dot"/> Session ouverte depuis {new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lome"}).format(new Date(session.openedAt))}</div>
-      <div className="stock-kpis cash-kpis"><article><span>Fond de caisse</span><strong>{formatXof(session.openingFloat)}</strong></article><article><span>Ventes en espèces</span><strong>{formatXof(session.cashSales)}</strong></article><article><span>Espèces théoriques</span><strong>{formatXof(session.expectedCash)}</strong></article></div>
-      <p className="cash-sales-count">{session.salesCount} vente(s) rattachée(s) à cette session.</p>
+      <div className="stock-kpis cash-kpis"><article><span>Fond de caisse</span><strong>{formatXof(session.openingFloat)}</strong></article><article><span>Ventes en espèces</span><strong>{formatXof(session.cashSales)}</strong></article><article><span>Espèces issues des ventes</span><strong>{formatXof(session.expectedCash)}</strong></article></div>
+      <p className="cash-sales-count">{session.salesCount} vente(s) rattachée(s) à cette session. Les dépenses et remboursements sont consolidés dans la clôture journalière.</p>
       {canClose?<form className="cash-form" onSubmit={close}>
         <label>Espèces réellement comptées (FCFA)<input required inputMode="numeric" pattern="[0-9]+" value={countedCash} onChange={e=>setCountedCash(e.target.value)}/></label>
         <label>Observation / motif (facultatif)<input maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Expliquez un éventuel écart"/></label>
