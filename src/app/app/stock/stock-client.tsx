@@ -100,7 +100,7 @@ export default function StockClient({ initial, canManage }: Props) {
       <section className="stock-table-panel">
         <div className="stock-panel-heading"><div><p className="eyebrow">Historique</p><h2>Derniers mouvements</h2></div><span>30 dernières opérations</span></div>
         <div className="stock-table-scroll"><table className="stock-table"><thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Variation</th><th>Après opération</th><th>Opérateur</th></tr></thead><tbody>
-          {initial.movements.map((m) => <tr key={m.id}><td>{new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Lome" }).format(new Date(m.occurredAt))}</td><td><strong>{m.productName}</strong><small>{m.reference}</small></td><td>{movementLabels[m.type] ?? m.type}</td><td>{formatQuantity(m.quantity)} {m.unit.toLowerCase()}</td><td>{formatQuantity(m.stockAfter)}</td><td>{m.createdBy}</td></tr>)}
+          {initial.movements.map((m) => <tr key={m.id}><td>{new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Lome" }).format(new Date(m.occurredAt))}</td><td><strong>{m.productName}</strong><small>{m.reference}</small></td><td>{movementLabels[m.type] ?? m.type}</td><td>{["SALE","LOSS","DAMAGED"].includes(m.type) || (m.type === "ADJUSTMENT" && Number(m.stockAfter) < Number(m.stockBefore)) ? "−" : "+"}{formatQuantity(m.quantity)} {m.unit.toLowerCase()}</td><td>{formatQuantity(m.stockAfter)}</td><td>{m.createdBy}</td></tr>)}
           {initial.movements.length === 0 ? <tr><td colSpan={6}>Aucun mouvement enregistré.</td></tr> : null}
         </tbody></table></div>
       </section>
