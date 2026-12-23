@@ -5,7 +5,9 @@ import { hasPermission } from "@/server/auth/permission-catalog";
 import { listStockOverview } from "@/server/services/stock-service";
 import StockClient from "./stock-client";
 
-export default function StockPage() {
+type StockPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default function StockPage({ searchParams }: StockPageProps) {
   return (
     <main className="app-shell">
       <header className="app-header catalog-app-header">
@@ -23,13 +25,14 @@ export default function StockPage() {
         </form>
       </header>
       <Suspense fallback={<StockSkeleton />}>
-        <StockContent />
+        <StockContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function StockContent() {
+async function StockContent({ searchParams }: StockPageProps) {
+  await searchParams;
   const user = await requirePagePermission("stock:read");
   const data = await listStockOverview(hasPermission(user.permissions, "products:cost:read"));
   return <StockClient initial={data} canManage={hasPermission(user.permissions, "stock:manage")} />;
