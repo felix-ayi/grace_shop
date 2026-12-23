@@ -78,7 +78,7 @@ export async function listStockOverview(canViewCost = false) {
       quantity: movement.quantity.toString(),
       stockBefore: movement.stockBefore.toString(),
       stockAfter: movement.stockAfter.toString(),
-      unitCost: movement.unitCost?.toString() ?? null,
+      ...(canViewCost ? { unitCost: movement.unitCost?.toString() ?? null } : {}),
       reason: movement.reason,
       occurredAt: movement.occurredAt,
       createdBy: movement.createdBy.fullName,
@@ -136,7 +136,7 @@ export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Ajustement invalide.");
   const quantity = parsePositive(parsed.data.quantity, "Quantité invalide.");
 
-  return prisma.$transaction(async (tx) => {
+  return runStockTransaction(async (tx) => {
     const product = await lockProduct(tx, parsed.data.productId);
     const before = product.quantityOnHand;
     const after = parsed.data.direction === "INCREASE"
@@ -164,5 +164,5 @@ export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
       },
     });
     return { movementId: movement.id, quantityOnHand: after.toString() };
-  }, { isolationLevel: "Serializable" });
+  });
 }
