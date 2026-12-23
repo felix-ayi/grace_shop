@@ -24,4 +24,7 @@ export const stockAdjustmentSchema = z.object({
   quantity,
   direction: z.enum(["INCREASE", "DECREASE"]),
   reason: z.string().trim().min(3, "Le motif est obligatoire.").max(500),
-});
+}).refine(
+  (value) => value.type === "ADJUSTMENT" || value.direction === "DECREASE",
+  "Une perte ou un produit endommagé doit diminuer le stock.",
+);
