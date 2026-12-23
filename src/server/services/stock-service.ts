@@ -11,6 +11,20 @@ function parsePositive(value: string, label: string): Decimal {
   return parsed;
 }
 
+async function runStockTransaction<T>(
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await prisma.$transaction(work, { isolationLevel: "Serializable" });
+    } catch (error) {
+      const retryable = typeof error === "object" && error !== null && "code" in error && error.code === "P2034";
+      if (!retryable || attempt >= 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 40 * (attempt + 1)));
+    }
+  }
+}
+
 async function lockProduct(tx: Prisma.TransactionClient, productId: string) {
   await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${productId}::uuid FOR UPDATE`;
   const product = await tx.product.findUnique({ where: { id: productId } });
@@ -43,10 +57,14 @@ export async function listStockOverview(canViewCost = false) {
 
   return {
     products: products.map((product) => ({
-      ...product,
+      id: product.id,
+      name: product.name,
+      reference: product.reference,
+      unit: product.unit,
+      category: product.category,
+      ...(canViewCost ? { purchasePrice: product.purchasePrice.toString() } : {}),
       quantityOnHand: product.quantityOnHand.toString(),
       alertThreshold: product.alertThreshold.toString(),
-      purchasePrice: product.purchasePrice.toString(),
       stockState: product.quantityOnHand.lte(0)
         ? "out"
         : product.quantityOnHand.lte(product.alertThreshold) ? "low" : "ok",
@@ -72,7 +90,7 @@ export async function receiveStock(actor: AuthenticatedUser, input: unknown) {
   const parsed = stockReceiptSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Entrée de stock invalide.");
 
-  return prisma.$transaction(async (tx) => {
+  return runStockTransaction(async (tx) => {
     const receipt = await tx.stockReceipt.create({
       data: { createdById: actor.id, reason: parsed.data.reason || "Réapprovisionnement" },
     });
@@ -110,7 +128,7 @@ export async function receiveStock(actor: AuthenticatedUser, input: unknown) {
       },
     });
     return { receiptId: receipt.id, totalCost: totalCost.toString() };
-  }, { isolationLevel: "Serializable" });
+  });
 }
 
 export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
@@ -129,7 +147,7 @@ export async function adjustStock(actor: AuthenticatedUser, input: unknown) {
     const movement = await tx.stockMovement.create({
       data: {
         productId: product.id, createdById: actor.id, type: parsed.data.type,
-        quantity: parsed.data.direction === "DECREASE" ? quantity.negated() : quantity,
+        quantity,
         stockBefore: before, stockAfter: after, unitCost: product.purchasePrice,
         reason: parsed.data.reason,
       },
