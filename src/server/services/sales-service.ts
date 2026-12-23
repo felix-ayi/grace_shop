@@ -35,8 +35,9 @@ export async function listPosProducts() {
   }));
 }
 
-export async function listRecentSales(limit = 50) {
+export async function listRecentSales(limit = 50, cashierId?: string) {
   const sales = await prisma.sale.findMany({
+    where: cashierId ? { cashierId } : {},
     take: limit,
     orderBy: { createdAt: "desc" },
     include: {
@@ -211,4 +212,51 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
     });
     return { saleId: sale.id, receiptNumber: receipt.number.toString(), total: total.toString(), duplicate: false };
   });
+}
+
+
+export async function getSaleReceipt(saleId: string, cashierId?: string) {
+  const sale = await prisma.sale.findUnique({
+    where: { id: saleId },
+    include: {
+      cashier: { select: { fullName: true } },
+      receipt: true,
+      items: true,
+      payments: true,
+    },
+  });
+  if (!sale || (cashierId && sale.cashierId !== cashierId)) return null;
+  return {
+    id: sale.id,
+    status: sale.status,
+    subtotal: sale.subtotal.toString(),
+    discountAmount: sale.discountAmount.toString(),
+    total: sale.total.toString(),
+    createdAt: sale.createdAt,
+    cashier: sale.cashier.fullName,
+    receipt: sale.receipt ? {
+      number: sale.receipt.number.toString(),
+      shopName: sale.receipt.shopName,
+      shopPhone: sale.receipt.shopPhone,
+      shopAddress: sale.receipt.shopAddress,
+      footerMessage: sale.receipt.footerMessage,
+      issuedAt: sale.receipt.issuedAt,
+    } : null,
+    items: sale.items.map((item) => ({
+      name: item.productName,
+      reference: item.productRef,
+      unit: item.unit,
+      quantity: item.quantity.toString(),
+      unitPrice: item.unitPrice.toString(),
+      lineSubtotal: item.lineSubtotal.toString(),
+      discountAmount: item.discountAmount.toString(),
+      lineTotal: item.lineTotal.toString(),
+    })),
+    payments: sale.payments.map((payment) => ({
+      method: payment.method,
+      amount: payment.amount.toString(),
+      cashReceived: payment.cashReceived?.toString() ?? null,
+      changeGiven: payment.changeGiven?.toString() ?? null,
+    })),
+  };
 }
