@@ -26,6 +26,7 @@ export default function ProductsPage({ searchParams }: ProductsPageProps) {
         <nav className="catalog-nav" aria-label="Navigation principale">
           <a href="/app">Tableau de bord</a>
           <a href="/app/products" aria-current="page">Produits</a>
+          <a href="/app/stock">Stock</a>
         </nav>
         <form action="/api/auth/logout" method="post">
           <button className="app-logout" type="submit">
