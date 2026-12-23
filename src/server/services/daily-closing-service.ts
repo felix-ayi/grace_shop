@@ -6,7 +6,7 @@ import { prisma } from "@/server/db";
 import { dailyClosingSchema } from "@/lib/daily-closing-validation";
 
 function dayRange(value:string){
- const start=new Date(\`\${value}T00:00:00.000Z\`);
+ const start=new Date(`${value}T00:00:00.000Z`);
  const endExclusive=new Date(start.getTime()+24*60*60*1000);
  return {start,endExclusive};
 }
@@ -39,7 +39,7 @@ async function metrics(tx:Prisma.TransactionClient|typeof prisma,businessDate:st
 }
 export async function getDailyClosingOverview(date:string){
  const values=await metrics(prisma,date);
- const closing=await prisma.dailyClosing.findUnique({where:{businessDate:new Date(\`\${date}T00:00:00.000Z\`)},include:{closedBy:{select:{fullName:true}},correctedBy:{select:{fullName:true}}}});
+ const closing=await prisma.dailyClosing.findUnique({where:{businessDate:new Date(`${date}T00:00:00.000Z`)},include:{closedBy:{select:{fullName:true}},correctedBy:{select:{fullName:true}}}});
  return {
   ...values,
   closing:closing?{
@@ -57,9 +57,9 @@ export async function getDailyClosingOverview(date:string){
 export async function submitDailyClosing(actor:AuthenticatedUser,input:unknown){
  const parsed=dailyClosingSchema.safeParse(input);
  if(!parsed.success)throw new Error(parsed.error.issues[0]?.message??"Clôture invalide.");
- const businessDate=new Date(\`\${parsed.data.businessDate}T00:00:00.000Z\`);
+ const businessDate=new Date(`${parsed.data.businessDate}T00:00:00.000Z`);
  return prisma.$transaction(async tx=>{
-  await tx.$queryRaw\`SELECT pg_advisory_xact_lock(741290442::bigint)\`;
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
   const existing=await tx.dailyClosing.findUnique({where:{businessDate}});
   const current=await metrics(tx,parsed.data.businessDate);
   const counted=new Decimal(parsed.data.countedCash);
