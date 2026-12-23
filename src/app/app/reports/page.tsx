@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { getCurrentUser } from "@/server/auth/session";
-import { hasPermission } from "@/server/auth/permission-catalog";
 import { getReportData } from "@/server/services/report-service";
 import ReportsClient from "./reports-client";
 
