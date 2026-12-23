@@ -11,6 +11,12 @@ describe("stock operation validation", () => {
     }).success).toBe(true);
   });
 
+  it("allows omitting unit cost so the service can reuse the current purchase price", () => {
+    expect(stockReceiptSchema.safeParse({
+      items: [{ productId, quantity: "1.25" }],
+    }).success).toBe(true);
+  });
+
   it("rejects zero or negative quantities", () => {
     expect(stockReceiptSchema.safeParse({
       items: [{ productId, quantity: "0", unitCost: "100" }],
