@@ -55,7 +55,7 @@ export async function requestRefund(actor: AuthenticatedUser, input: unknown) {
   const parsed = refundRequestSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Demande de remboursement invalide.");
   return serializable(async (tx) => {
-    await tx.$queryRaw\`SELECT "id" FROM "Sale" WHERE "id" = \${parsed.data.saleId}::uuid FOR UPDATE\`;
+    await tx.$queryRaw`SELECT "id" FROM "Sale" WHERE "id" = ${parsed.data.saleId}::uuid FOR UPDATE`;
     const sale = await tx.sale.findFirst({
       where: { id: parsed.data.saleId, ...(actor.permissions.includes("sales:read:all") ? {} : { cashierId: actor.id }), status: { in: ["COMPLETED", "PARTIALLY_REFUNDED"] } },
       include: { items: true },
@@ -105,7 +105,7 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
   return serializable(async (tx) => {
     const refundHead = await tx.refund.findUnique({ where: { id: parsed.data.refundId }, select: { saleId: true } });
     if (!refundHead) throw new Error("Demande de remboursement introuvable.");
-    await tx.$queryRaw\`SELECT "id" FROM "Sale" WHERE "id" = \${refundHead.saleId}::uuid FOR UPDATE\`;
+    await tx.$queryRaw`SELECT "id" FROM "Sale" WHERE "id" = ${refundHead.saleId}::uuid FOR UPDATE`;
     const refund = await tx.refund.findUnique({
       where: { id: parsed.data.refundId },
       include: { sale: true, items: { include: { saleItem: true } } },
@@ -125,7 +125,7 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
     if ((completed._sum.amount ?? new Decimal(0)).plus(refund.amount).gt(refund.sale.total)) throw new Error("Le solde de la vente ne permet plus ce remboursement.");
     const orderedItems = [...refund.items].sort((a,b) => a.saleItem.productId.localeCompare(b.saleItem.productId));
     for (const item of orderedItems) {
-      await tx.$queryRaw\`SELECT "id" FROM "Product" WHERE "id" = \${item.saleItem.productId}::uuid FOR UPDATE\`;
+      await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" = ${item.saleItem.productId}::uuid FOR UPDATE`;
       const product = await tx.product.findUnique({ where: { id: item.saleItem.productId } });
       if (!product) throw new Error("Produit d’origine introuvable.");
       const before = product.quantityOnHand;
