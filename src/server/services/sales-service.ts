@@ -71,11 +71,17 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
 
   try {
     return await serializable(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(741290442::bigint)`;
     const duplicate = await tx.sale.findUnique({
       where: { idempotencyKey: parsed.data.idempotencyKey },
       include: { receipt: true },
     });
     if (duplicate) return { saleId: duplicate.id, receiptNumber: duplicate.receipt?.number.toString() ?? null, total: duplicate.total.toString(), duplicate: true };
+
+    const now = new Date();
+    const businessDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const closedDay = await tx.dailyClosing.findUnique({ where: { businessDate }, select: { id: true } });
+    if (closedDay) throw new Error("La journée est clôturée. Aucune nouvelle vente n’est autorisée.");
 
     const settings = await tx.shopSettings.findUnique({ where: { id: "singleton" } });
     if (!settings) throw new Error("Les paramètres de la boutique ne sont pas initialisés.");
