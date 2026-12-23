@@ -1,12 +1,11 @@
+import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { requirePagePermission } from "@/server/auth/dal";
 import { hasPermission } from "@/server/auth/permission-catalog";
 import { listStockOverview } from "@/server/services/stock-service";
 import StockClient from "./stock-client";
 
-export default async function StockPage() {
-  const user = await requirePagePermission("stock:read");
-  const data = await listStockOverview(hasPermission(user.permissions, "products:cost:read"));
+export default function StockPage() {
   return (
     <main className="app-shell">
       <header className="app-header catalog-app-header">
@@ -23,7 +22,25 @@ export default async function StockPage() {
           <button className="app-logout" type="submit"><LogOut size={17} aria-hidden="true" />Déconnexion</button>
         </form>
       </header>
-      <StockClient initial={data} canManage={hasPermission(user.permissions, "stock:manage")} />
+      <Suspense fallback={<StockSkeleton />}>
+        <StockContent />
+      </Suspense>
     </main>
+  );
+}
+
+async function StockContent() {
+  const user = await requirePagePermission("stock:read");
+  const data = await listStockOverview(hasPermission(user.permissions, "products:cost:read"));
+  return <StockClient initial={data} canManage={hasPermission(user.permissions, "stock:manage")} />;
+}
+
+function StockSkeleton() {
+  return (
+    <div className="stock-page" role="status" aria-label="Chargement du stock">
+      <span className="skeleton-line skeleton-heading" />
+      <div className="catalog-skeleton-toolbar" />
+      <div className="stock-table-panel"><span className="skeleton-line skeleton-heading" /></div>
+    </div>
   );
 }
