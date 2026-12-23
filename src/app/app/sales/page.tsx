@@ -1,0 +1,40 @@
+import { Suspense } from "react";
+import { LogOut } from "lucide-react";
+import { requirePagePermission } from "@/server/auth/dal";
+import { hasPermission } from "@/server/auth/permission-catalog";
+import { listPosProducts, listRecentSales } from "@/server/services/sales-service";
+import SalesClient from "./sales-client";
+
+export default function SalesPage() {
+  return (
+    <main className="app-shell">
+      <header className="app-header catalog-app-header">
+        <a className="brand-lockup catalog-brand-link" href="/app">
+          <span className="brand-mark" aria-hidden="true">LG</span>
+          <span><span className="brand-name">LA GRÂCE SHOP</span><span className="brand-product">SMART BOUTIQUE</span></span>
+        </a>
+        <nav className="catalog-nav" aria-label="Navigation principale">
+          <a href="/app">Tableau de bord</a>
+          <a href="/app/products">Produits</a>
+          <a href="/app/stock">Stock</a>
+          <a href="/app/sales" aria-current="page">Caisse</a>
+        </nav>
+        <form action="/api/auth/logout" method="post">
+          <button className="app-logout" type="submit"><LogOut size={17} aria-hidden="true" />Déconnexion</button>
+        </form>
+      </header>
+      <Suspense fallback={<div className="sales-page"><div className="stock-table-panel">Chargement de la caisse…</div></div>}>
+        <SalesContent />
+      </Suspense>
+    </main>
+  );
+}
+
+async function SalesContent() {
+  const actor = await requirePagePermission("sales:create");
+  const [products, sales] = await Promise.all([
+    listPosProducts(),
+    listRecentSales(30, hasPermission(actor.permissions, "sales:read:all") ? undefined : actor.id),
+  ]);
+  return <SalesClient products={products} sales={sales} canDiscount={hasPermission(actor.permissions, "discount:apply")} />;
+}
