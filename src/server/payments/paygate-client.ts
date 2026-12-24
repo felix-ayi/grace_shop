@@ -1,4 +1,5 @@
 import "server-only";
+import { isPayGateRegistrationAccepted, payGateNetwork } from "@/lib/mobile-payment";
 
 const API_BASE = (process.env.PAYGATE_GLOBAL_API_URL || "https://paygateglobal.com/api").replace(/\/$/, "");
 
@@ -29,10 +30,10 @@ export async function initiatePayGatePayment(input: {
     phone_number: input.phoneNumber,
     amount: input.amount,
     identifier: input.identifier,
-    network: input.network,
+    network: payGateNetwork(input.network),
     description: "Paiement SMART BOUTIQUE",
   });
-  if (String(result.status) !== "0" || (typeof result.tx_reference !== "string" && typeof result.tx_reference !== "number")) {
+  if (!isPayGateRegistrationAccepted(result.status) || (typeof result.tx_reference !== "string" && typeof result.tx_reference !== "number")) {
     throw new Error("PayGate n’a pas accepté la demande de paiement.");
   }
   return { txReference: String(result.tx_reference) };
