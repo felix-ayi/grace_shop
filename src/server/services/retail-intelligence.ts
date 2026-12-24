@@ -61,7 +61,7 @@ export function answerRetailQuestion(question: string, context: AssistantContext
     const money = new Intl.NumberFormat("fr-TG").format(context.forecast.weeklyRevenue);
     const daily = new Intl.NumberFormat("fr-TG").format(context.forecast.dailyAverage);
     const confidence = context.forecast.confidence === "high" ? "élevée" : context.forecast.confidence === "medium" ? "moyenne" : "faible";
-    return "Sur la base des " + context.forecast.historicalDays + " derniers jours, la projection indicative pour les 7 prochains jours est de " + money + " FCFA (environ " + daily + " FCFA par jour). Les ventes montrent " + direction + ". Fiabilité estimée : " + confidence + ". Ce chiffre est une estimation, pas une garantie.";
+    return "Sur la base des " + context.forecast.historicalDays + " derniers jours, la projection indicative pour les 7 prochains jours est de " + money + " FCFA (environ " + daily + " FCFA par jour). Les ventes montrent " + direction + ". Couverture de l’historique : " + confidence + ". Ce chiffre est une estimation, pas une garantie.";
   }
 
   if (/produit|article|best|meilleur|vendu/.test(query)) {
