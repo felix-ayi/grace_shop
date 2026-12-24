@@ -10,7 +10,6 @@ describe("validation du catalogue", () => {
     const result = productCreateSchema.safeParse({
       name: "Eau 1,5 L",
       reference: "EAU-1500",
-      barcode: "",
       description: "",
       imageUrl: "",
       purchasePrice: "500",
