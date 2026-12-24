@@ -16,6 +16,7 @@ Branche de travail : `feature/stock-operations`
 - Administration : utilisateurs, rôles, activation/désactivation, réinitialisation des mots de passe et révocation des sessions.
 - Paramètres : informations de boutique et limites de remise.
 - Notifications, journal d'audit, PWA, en-têtes de sécurité et scripts de sauvegarde/restauration.
+- Caisse hors connexion limitée : ventes mises en file locale (IndexedDB), isolées par compte, puis synchronisées au retour du réseau avec clé d’idempotence.
 
 ## Migrations ajoutées
 
@@ -35,6 +36,7 @@ La migration initiale reste inchangée. Les migrations supplémentaires sont add
 - Validation des remboursements et du moyen de paiement.
 - Validation des dépenses, clôtures, inventaires, comptes et paramètres.
 - Tests de périodes du tableau de bord existant.
+- Tests unitaires de la file hors connexion : isolation par utilisateur, ordre chronologique et classification des réponses à retenter ou à vérifier.
 - Smoke tests HTTP avec contrôle des en-têtes de sécurité et des routes privées.
 
 ## Vérification technique
@@ -56,7 +58,9 @@ Le workflow GitHub Actions est configuré pour :
 - Export CSV compatible Excel, pas XLSX natif.
 - PDF via impression navigateur, pas de génération serveur.
 - Aucun paiement mobile externe n'est déclenché par TMoney/Flooz.
-- Pas de vente hors ligne ; le service worker ne met en cache que les ressources publiques.
+- Le mode hors connexion ne couvre que la caisse déjà ouverte : le catalogue affiché reste utilisable dans l’onglet actif et les ventes sont mises en attente dans IndexedDB. Aucun reçu officiel ni mouvement de stock n’est créé avant validation serveur ; la date officielle est celle de cette validation.
+- Les pages privées et réponses API ne sont pas mises en cache. Après fermeture/rechargement hors connexion, l’application affiche la page de secours ; il faut retrouver le réseau pour rouvrir la caisse et synchroniser.
+- Les entrées/ajustements de stock, dépenses, remboursements, clôtures et rapports restent en ligne uniquement. Les ventes rejetées par le serveur (stock, caisse, droits ou session) sont bloquées pour vérification.
 - Tests E2E Playwright, tests de concurrence prolongés, test de restauration isolé et captures responsive à compléter.
 - Hébergement, domaine, HTTPS, supervision et sauvegardes externalisées non configurés.
 

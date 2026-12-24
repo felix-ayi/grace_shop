@@ -1,9 +1,19 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
 import Decimal from "decimal.js";
 import { formatQuantity, formatXof } from "@/lib/format";
+import {
+  createOfflineSaleDraft,
+  listOfflineSales,
+  removeOfflineSale,
+  saveOfflineSale,
+  shouldRetryOfflineSale,
+  updateOfflineSale,
+  type OfflineSaleDraft,
+  type OfflineSalePayload,
+} from "@/lib/offline-sales";
 
 type Product = {
   id: string; name: string; reference: string; barcode: string | null;
@@ -16,12 +26,12 @@ type Sale = {
 };
 type CartLine = { product: Product; quantity: string };
 type PaymentLine = { method: "CASH" | "TMONEY" | "FLOOZ"; amount: string; cashReceived: string };
-type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean };
+type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean; userId: string };
 
 const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
-export default function SalesClient({ products, sales, cashOpen, canDiscount }: Props) {
+export default function SalesClient({ products, sales, cashOpen, canDiscount, userId }: Props) {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState("0");
@@ -30,6 +40,11 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [completed, setCompleted] = useState<{ saleId: string; receiptNumber: string | null; total: string } | null>(null);
+  const [offlineDrafts, setOfflineDrafts] = useState<OfflineSaleDraft[]>([]);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
+  const [syncing, setSyncing] = useState(false);
+  const [offlineMessage, setOfflineMessage] = useState("");
+  const syncingRef = useRef(false);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr");
@@ -39,6 +54,95 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const subtotal = cart.reduce((sum, line) => sum.plus(new Decimal(line.product.salePrice).mul((line.quantity || "0").replace(",", ".")).toDecimalPlaces(0, Decimal.ROUND_HALF_UP)), new Decimal(0));
   const discountAmount = new Decimal(/^\d+$/.test(discount) ? discount : "0");
   const total = Decimal.max(subtotal.minus(discountAmount), 0);
+
+  const refreshOfflineDrafts = useCallback(async () => {
+    try {
+      setOfflineDrafts(await listOfflineSales(userId));
+    } catch {
+      setOfflineMessage("Le stockage local n’est pas disponible. Ne fermez pas cette page avant le retour du réseau.");
+    }
+  }, [userId]);
+
+  const syncPendingSales = useCallback(async () => {
+    if (!navigator.onLine || syncingRef.current) return;
+    syncingRef.current = true;
+    setOnline(true);
+    setSyncing(true);
+    let synced = 0;
+    try {
+      const drafts = await listOfflineSales(userId);
+      for (const draft of drafts) {
+        if (draft.status === "blocked") continue;
+        let response: Response;
+        try {
+          response = await fetch("/api/sales", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(draft.payload),
+          });
+        } catch {
+          setOnline(false);
+          setOfflineMessage("La connexion au serveur est instable. Les ventes restantes sont conservées localement.");
+          break;
+        }
+        const result = await response.json().catch(() => ({})) as { error?: string };
+        if (response.ok) {
+          await removeOfflineSale(draft.id);
+          synced += 1;
+          continue;
+        }
+        const message = result.error || "La vente doit être vérifiée avant synchronisation.";
+        if (shouldRetryOfflineSale(response.status)) {
+          await updateOfflineSale(draft.id, { status: "pending", error: message });
+          break;
+        }
+        await updateOfflineSale(draft.id, { status: "blocked", error: message });
+      }
+      await refreshOfflineDrafts();
+      if (synced > 0) setOfflineMessage(synced + (synced > 1 ? " ventes synchronisées." : " vente synchronisée."));
+    } catch {
+      setOfflineMessage("Synchronisation interrompue. Vos ventes en attente restent conservées sur cet appareil.");
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+    }
+  }, [refreshOfflineDrafts, userId]);
+
+  useEffect(() => {
+    const updateConnection = () => {
+      setOnline(navigator.onLine);
+      if (navigator.onLine) void syncPendingSales();
+    };
+    // Defer initial IndexedDB reads/synchronization until after the effect commits.
+    const refreshTimer = window.setTimeout(() => {
+      void refreshOfflineDrafts();
+      if (navigator.onLine) void syncPendingSales();
+    }, 0);
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, [refreshOfflineDrafts, syncPendingSales]);
+
+  async function queueSale(payload: OfflineSalePayload) {
+    const draft = createOfflineSaleDraft({
+      userId,
+      payload,
+      total: total.toFixed(0),
+      summary: cart.map((line) => line.product.name),
+    });
+    await saveOfflineSale(draft);
+    await refreshOfflineDrafts();
+    setCart([]);
+    setDiscount("0");
+    setNote("");
+    setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
+    setCompleted(null);
+    setOfflineMessage("Vente conservée sur cet appareil. Elle n’est pas encore officielle et attend la validation du serveur.");
+  }
 
   function addProduct(product: Product) {
     setCart((current) => {
@@ -62,21 +166,36 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/sales", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idempotencyKey: crypto.randomUUID(),
-          items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
-          discountAmount: discount || "0",
-          note,
-          payments: payments.map((line) => ({
-            method: line.method,
-            amount: payments.length === 1 ? total.toFixed(0) : line.amount,
-            ...(line.method === "CASH" ? { cashReceived: line.cashReceived && line.cashReceived !== "0" ? line.cashReceived : (payments.length === 1 ? total.toFixed(0) : line.amount) } : {}),
-          })),
-        }),
-      });
+      const payload: OfflineSalePayload = {
+        idempotencyKey: crypto.randomUUID(),
+        items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+        discountAmount: discount || "0",
+        note,
+        payments: payments.map((line) => ({
+          method: line.method,
+          amount: payments.length === 1 ? total.toFixed(0) : line.amount,
+          ...(line.method === "CASH" ? { cashReceived: line.cashReceived && line.cashReceived !== "0" ? line.cashReceived : (payments.length === 1 ? total.toFixed(0) : line.amount) } : {}),
+        })),
+      };
+      if (!navigator.onLine) {
+        await queueSale(payload);
+        return;
+      }
+      let response: Response;
+      try {
+        response = await fetch("/api/sales", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch (networkError) {
+        if (networkError instanceof TypeError) {
+          setOnline(false);
+          await queueSale(payload);
+          return;
+        }
+        throw networkError;
+      }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "La vente n’a pas pu être enregistrée.");
       setCompleted(result);
@@ -96,7 +215,31 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
       <section className="catalog-heading">
         <div><p className="eyebrow">Point de vente</p><h1>Caisse</h1><p className="catalog-count">Sélectionnez les articles, encaissez et imprimez le reçu.</p></div>
       </section>
-      {!cashOpen ? <section className="sales-cash-warning" role="status"><strong>Aucune session de caisse ouverte.</strong><span>Ouvrez une session avant de pouvoir encaisser une vente.</span><a href="/app/cash">Ouvrir la caisse</a></section> : null}
+      <section className={online ? "sales-offline-panel sales-offline-online" : "sales-offline-panel sales-offline-disconnected"} role="status">
+        <div><strong>{online ? "Connexion rétablie" : "Mode hors connexion"}</strong><span>{online ? "Les nouvelles ventes sont envoyées au serveur." : "Les ventes saisies dans cette caisse sont conservées sur cet appareil jusqu’au retour du réseau."}</span></div>
+        {offlineDrafts.length > 0 ? <span className="sales-offline-count">{offlineDrafts.length} en attente</span> : null}
+      </section>
+      {offlineMessage ? <p className="sales-offline-feedback" role="status">{offlineMessage}</p> : null}
+      {offlineDrafts.length > 0 ? <section className="sales-offline-queue stock-table-panel">
+        <div className="sales-panel-title"><div><p className="eyebrow">Stockage local</p><h2>Ventes à synchroniser</h2></div><span>{offlineDrafts.length} brouillon(s)</span></div>
+        {offlineDrafts.map((draft) => <div className="sales-offline-draft" key={draft.id}>
+          <div><strong>{formatXof(draft.total)}</strong><span>{draft.itemCount} article(s) · {new Intl.DateTimeFormat("fr-TG", { dateStyle: "short", timeStyle: "short" }).format(new Date(draft.createdAt))}</span>
+          <small>{draft.summary.join(", ")}</small>
+          {draft.error ? <small className="sales-offline-error">{draft.error}</small> : null}</div>
+          <div className="sales-offline-draft-actions">
+            <span className={draft.status === "blocked" ? "sales-offline-state sales-offline-state-blocked" : "sales-offline-state"}>{draft.status === "blocked" ? "À vérifier" : "En attente"}</span>
+            {draft.status === "blocked" ? <>
+              <button type="button" className="catalog-secondary-button" disabled={syncing} onClick={async () => { await updateOfflineSale(draft.id, { status: "pending", error: undefined }); await refreshOfflineDrafts(); await syncPendingSales(); }}>Retenter</button>
+              <button type="button" className="catalog-secondary-button" onClick={async () => { await removeOfflineSale(draft.id); await refreshOfflineDrafts(); }}>Supprimer</button>
+            </> : null}
+          </div>
+        </div>)}
+        <div className="sales-offline-actions">
+          <button type="button" className="catalog-primary-button" disabled={syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
+        </div>
+        <p className="sales-security-note">Aucun reçu officiel ni mouvement de stock n’est créé avant l’acceptation par le serveur. La date officielle est celle de cette validation. Les ventes refusées restent visibles pour correction.</p>
+      </section> : null}
+            {!cashOpen ? <section className="sales-cash-warning" role="status"><strong>Aucune session de caisse ouverte.</strong><span>Ouvrez une session avant de pouvoir encaisser une vente.</span><a href="/app/cash">Ouvrir la caisse</a></section> : null}
       {completed ? <section className="sales-success" role="status">
         <div><strong>Vente enregistrée avec succès</strong><span>Reçu n° {completed.receiptNumber ?? "—"} · {formatXof(completed.total)}</span></div>
         <a className="catalog-primary-button" href={`/app/sales/receipt/${completed.saleId}`}>Afficher et imprimer le reçu</a>
@@ -141,7 +284,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
             <label className="sales-note"><span>Note (facultative)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Remarque sur la vente"/></label>
           </div>
           {error ? <p className="sales-error" role="alert">{error}</p> : null}
-          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Enregistrement…" : "Valider et encaisser"}</button>
+          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Enregistrement…" : online ? "Valider et encaisser" : "Enregistrer hors connexion"}</button>
           <p className="sales-security-note">La vente et la sortie de stock sont enregistrées dans une même transaction.</p>
         </form>
       </div>

@@ -2681,3 +2681,24 @@ a:active {
 @media (max-width: 900px) {
   .dashboard-intelligence-grid { grid-template-columns: 1fr; }
 }
+
+/* Mode hors connexion et file de synchronisation de la caisse */
+.offline-status{position:sticky;z-index:50;top:0;display:flex;min-height:42px;align-items:center;justify-content:center;gap:10px;padding:9px 16px;border-bottom:1px solid color-mix(in srgb,var(--warn) 35%,var(--border));background:color-mix(in srgb,var(--warn) 12%,var(--surface));color:var(--text);font-size:12px;font-weight:650;text-align:center}
+.sales-offline-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.sales-offline-panel>div,.sales-offline-draft>div{display:grid;gap:4px}
+.sales-offline-panel strong,.sales-offline-draft strong{color:var(--text);font-size:13px}
+.sales-offline-panel span,.sales-offline-draft small,.sales-offline-draft>div>span{color:var(--text-muted);font-size:12px;line-height:1.5}
+.sales-offline-disconnected{border-color:color-mix(in srgb,var(--warn) 42%,var(--border));background:color-mix(in srgb,var(--warn) 8%,var(--surface))}
+.sales-offline-online{border-color:color-mix(in srgb,var(--ok) 32%,var(--border))}
+.sales-offline-count,.sales-offline-state{flex:0 0 auto;padding:6px 10px;border-radius:999px;background:var(--surface-secondary);color:var(--text)!important;font-size:11px!important;font-weight:750}
+.sales-offline-feedback{margin:0 0 16px;color:var(--text-muted);font-size:12px;line-height:1.6}
+.sales-offline-queue{margin-bottom:20px;padding:20px}
+.sales-offline-draft{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border)}
+.sales-offline-draft>div{min-width:0}
+.sales-offline-draft small{overflow-wrap:anywhere}
+.sales-offline-error{color:var(--danger)!important}
+.sales-offline-state-blocked{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)!important}
+.sales-offline-actions{display:flex;justify-content:flex-end;padding-top:12px}
+@media(max-width:640px){.sales-offline-panel,.sales-offline-draft{align-items:flex-start}.sales-offline-panel,.sales-offline-draft{flex-direction:column}.sales-offline-actions,.sales-offline-actions button{width:100%}}
+
+.sales-offline-draft-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
