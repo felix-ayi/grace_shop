@@ -2215,3 +2215,248 @@ button:focus-visible {
 .receipt-toolbar>div{display:flex;align-items:center;gap:8px}.receipt-share-button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}@media print{.receipt-share-button{display:none!important}}
 
 .receipt-print-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.receipt-thermal-button{background:var(--surface-secondary)}
+
+
+/* Page d'accueil immersive — LA GRÂCE SHOP */
+.landing-page{--landing-ink:#172c25;--landing-green:#1d5945;--landing-gold:#c99b52;--landing-muted:#68756e;min-height:100vh;overflow:hidden;background:#fbfaf6;color:var(--landing-ink);font-family:var(--font-inter),sans-serif}
+.landing-header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1320px;margin:auto;padding:22px clamp(20px,5vw,76px)}
+.landing-brand{display:inline-flex;align-items:center;gap:11px;color:inherit;text-decoration:none}
+.landing-brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--landing-green);color:#fff;font-family:var(--font-manrope),sans-serif;font-size:18px;font-weight:850;letter-spacing:-1px;box-shadow:0 7px 18px #1d59452b}
+.landing-brand-copy{display:grid;gap:3px}.landing-brand-copy strong{font-family:var(--font-manrope),sans-serif;font-size:13px;letter-spacing:.09em}.landing-brand-copy small{color:var(--landing-gold);font-size:9px;font-weight:800;letter-spacing:.2em}
+.landing-nav{display:flex;align-items:center;gap:34px}.landing-nav a,.landing-secondary{color:#52635a;text-decoration:none;font-size:12px;font-weight:650;transition:color .2s}.landing-nav a:hover,.landing-secondary:hover{color:var(--landing-green)}
+.landing-login{display:inline-flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid #dce4dc;border-radius:999px;background:#fff;color:var(--landing-green);text-decoration:none;font-size:12px;font-weight:750;transition:transform .2s,box-shadow .2s}.landing-login:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1d59451a}
+.landing-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(34px,6vw,88px);max-width:1320px;min-height:610px;margin:auto;padding:48px clamp(20px,5vw,76px) 92px}
+.landing-hero-copy{position:relative;z-index:2;max-width:590px;animation:landing-rise .8s both}
+.landing-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #e7e2d4;border-radius:999px;background:#fffaf0;color:#8a6935;font-size:11px;font-weight:750}
+.landing-eyebrow{margin:24px 0 14px;color:#a47a3b;font-size:10px;font-weight:850;letter-spacing:.2em;line-height:1.6}
+.landing-hero h1,.landing-section-heading h2,.universe-copy h2,.cta-content h2{margin:0;font-family:var(--font-manrope),sans-serif;font-size:clamp(38px,5vw,65px);font-weight:800;letter-spacing:-.055em;line-height:1.08}
+.landing-hero h1 em,.landing-section-heading h2 em,.universe-copy h2 em{color:var(--landing-green);font-style:normal}
+.landing-lead{max-width:500px;margin:22px 0 0;color:var(--landing-muted);font-size:15px;line-height:1.9}
+.landing-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
+.landing-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 22px;border-radius:999px;background:var(--landing-green);color:#fff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 12px 26px #1d59452b;transition:transform .22s,box-shadow .22s}
+.landing-primary:hover{transform:translateY(-3px);box-shadow:0 16px 30px #1d59453b}
+.landing-trust{display:flex;gap:24px;flex-wrap:wrap;margin-top:32px;color:#65746b;font-size:11px;font-weight:650}.landing-trust span{display:flex;align-items:center;gap:7px}.landing-trust svg{color:var(--landing-green)}
+.landing-hero-visual{position:relative;z-index:1;min-height:460px;border-radius:190px 190px 26px 26px;background:#d7dfd1 url('https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=1400&q=90') center/cover;box-shadow:0 28px 70px #1c3b2b24;animation:landing-fade .9s .15s both}
+.hero-image-overlay{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#12291a08 45%,#10251d75)}
+.hero-floating-card{position:absolute;display:flex;align-items:center;gap:11px;padding:13px 16px;border:1px solid #ffffffa8;border-radius:15px;background:#fffffff0;box-shadow:0 14px 35px #142b1e20;backdrop-filter:blur(10px);animation:landing-float 5s ease-in-out infinite}
+.hero-floating-card span:last-child{display:grid;gap:4px}.hero-floating-card strong{font-size:11px}.hero-floating-card small{color:#78847c;font-size:10px}.hero-card-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#e9f1e9;color:var(--landing-green)}.hero-card-top{top:18%;left:-35px}.hero-card-bottom{right:-26px;bottom:20%;animation-delay:-2.5s}
+.hero-image-caption{position:absolute;right:22px;bottom:20px;display:flex;align-items:center;gap:9px;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em}.hero-image-caption span{width:7px;height:7px;border-radius:50%;background:#e5bf79;box-shadow:0 0 0 5px #ffffff28}
+.hero-decoration{position:absolute;border:1px solid #d8c49d;border-radius:50%;pointer-events:none}.hero-decoration-one{top:48px;right:-65px;width:230px;height:230px;opacity:.45}.hero-decoration-two{bottom:45px;left:-105px;width:190px;height:190px;opacity:.35}
+.landing-feature-strip{padding:82px clamp(20px,5vw,76px) 92px;background:#f1f3ed}
+.landing-section-heading{max-width:680px;margin:0 auto 38px;text-align:center}.landing-section-heading .landing-eyebrow{margin-top:0}.landing-section-heading h2,.universe-copy h2{font-size:clamp(31px,4vw,47px)}.landing-section-heading>p:last-child{margin:16px 0 0;color:var(--landing-muted);font-size:13px;line-height:1.8}
+.landing-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1168px;margin:auto}
+.landing-feature-card{position:relative;min-height:210px;overflow:hidden;padding:25px 22px;border:1px solid #e4e9e1;border-radius:18px;background:#fff;animation:landing-rise .65s both;transition:transform .25s,box-shadow .25s}.landing-feature-card:hover{transform:translateY(-7px);box-shadow:0 18px 35px #1d493014}
+.feature-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#edf3eb;color:var(--landing-green)}.landing-feature-card h3{margin:22px 0 8px;font-family:var(--font-manrope),sans-serif;font-size:15px}.landing-feature-card p{max-width:220px;margin:0;color:var(--landing-muted);font-size:11px;line-height:1.8}.feature-number{position:absolute;right:17px;bottom:12px;color:#edf0e9;font-family:var(--font-manrope),sans-serif;font-size:35px;font-weight:850}
+.landing-universe{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:clamp(35px,7vw,100px);max-width:1320px;margin:auto;padding:105px clamp(20px,5vw,76px)}
+.universe-copy .landing-eyebrow{margin-top:0}.universe-copy>p:not(.landing-eyebrow){max-width:440px;margin:20px 0;color:var(--landing-muted);font-size:13px;line-height:1.9}.landing-text-link{display:inline-flex;align-items:center;gap:9px;margin-top:13px;color:var(--landing-green);font-size:12px;font-weight:800;text-decoration:none}
+.landing-category-grid{position:relative;display:grid;grid-template-columns:1fr .72fr;grid-template-rows:175px 175px;gap:15px}.category-photo{border-radius:19px;background-position:center;background-size:cover;box-shadow:0 14px 30px #183a2417}.category-photo-large{grid-row:1/3;background-image:url('https://images.unsplash.com/photo-1579113800032-c38bd7635818?auto=format&fit=crop&w=1000&q=85')}.category-photo-small{background-image:url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=85')}.category-note{display:flex;align-items:center;gap:12px;padding:17px;border:1px solid #e8e8dd;border-radius:16px;background:#fff}.category-note>svg{color:var(--landing-green)}.category-note span{display:grid;gap:4px}.category-note strong{font-size:11px}.category-note small{color:var(--landing-muted);font-size:10px}
+.landing-cta{position:relative;display:flex;align-items:center;justify-content:space-between;gap:40px;overflow:hidden;max-width:1180px;margin:0 auto 70px;padding:clamp(34px,6vw,70px);border-radius:28px;background:#174b39;color:#fff}.cta-orb{position:absolute;top:-170px;right:15%;width:430px;height:430px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff05}.cta-content{position:relative;z-index:1;max-width:660px}.cta-content .landing-eyebrow{margin-top:0;color:#e4bd7c}.cta-content h2{font-size:clamp(29px,4vw,45px)}.cta-content>p:not(.landing-eyebrow){max-width:540px;color:#d0dfd6;font-size:12px;line-height:1.9}.landing-primary-light{margin-top:15px;background:#fff;color:#174b39;box-shadow:none}.cta-side-mark{position:relative;z-index:1;display:grid;gap:15px;min-width:170px;color:#e4bd7c}.cta-side-mark span{color:#e4eee8;font-family:var(--font-manrope),sans-serif;font-size:13px;font-weight:700;line-height:1.7}
+.landing-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1320px;margin:auto;padding:0 clamp(20px,5vw,76px) 30px}.landing-footer>p{color:#849087;font-size:10px}.landing-whatsapp{display:inline-flex;align-items:center;gap:8px;color:var(--landing-green);font-size:11px;font-weight:800;text-decoration:none}
+@keyframes landing-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}@keyframes landing-fade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}@keyframes landing-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(max-width:900px){.landing-hero{gap:30px;min-height:540px}.landing-hero-visual{min-height:390px}.landing-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-universe{gap:35px}.landing-nav{gap:18px}}
+@media(max-width:650px){.landing-header{padding:16px 18px}.landing-nav{display:none}.landing-login{padding:10px 12px;font-size:11px}.landing-hero{grid-template-columns:1fr;gap:34px;padding:45px 22px 72px}.landing-hero h1{font-size:43px}.landing-lead{font-size:13px}.landing-hero-visual{min-height:380px;margin:0 8px 0 22px;border-radius:145px 145px 22px 22px}.hero-card-top{left:-23px}.hero-card-bottom{right:-15px}.landing-feature-strip{padding:65px 20px}.landing-feature-grid{gap:10px}.landing-feature-card{min-height:190px;padding:18px 15px}.landing-feature-card h3{font-size:13px}.landing-feature-card p{font-size:10px}.landing-universe{grid-template-columns:1fr;padding:70px 22px}.landing-category-grid{grid-template-rows:145px 145px}.landing-cta{align-items:flex-start;flex-direction:column;margin:0 15px 45px;padding:35px 25px}.cta-side-mark{display:flex;align-items:center}.landing-footer{align-items:flex-start;flex-direction:column;padding:0 22px 25px;gap:12px}.landing-footer>p{margin:0}}
+@media(prefers-reduced-motion:reduce){.landing-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Animations complémentaires : défilement, profondeur et interactions */
+html:has(.landing-page){scroll-behavior:smooth}
+.landing-hero-visual{isolation:isolate;overflow:hidden}
+.landing-hero-visual::before{content:"";position:absolute;z-index:-1;inset:-4%;background:inherit;background-size:cover;animation:landing-kenburns 18s ease-in-out infinite alternate}
+.landing-hero-visual .hero-image-overlay{z-index:0}
+.hero-floating-card{z-index:1}
+.hero-image-caption{z-index:1}
+.landing-pill{animation:landing-rise .7s .05s both}
+.landing-eyebrow{animation:landing-rise .7s .12s both}
+.landing-actions{animation:landing-rise .7s .28s both}
+.landing-trust{animation:landing-rise .7s .38s both}
+.landing-feature-card{transform:translateY(0);will-change:transform}
+.landing-feature-card:hover .feature-icon{transform:rotate(-7deg) scale(1.08);background:#e1ecdf}
+.feature-icon{transition:transform .25s ease,background .25s ease}
+.category-photo{transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}
+.category-photo:hover{transform:scale(1.025);filter:saturate(1.12)}
+.landing-category-grid{perspective:900px}
+.landing-cta{transition:box-shadow .35s}
+.landing-cta:hover{box-shadow:0 24px 65px #174b392b}
+.landing-whatsapp svg{transition:transform .25s}
+.landing-whatsapp:hover svg{transform:scale(1.16) rotate(-8deg)}
+@keyframes landing-kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate3d(-1.2%,.8%,0)}}
+@keyframes landing-glow{0%,100%{box-shadow:0 0 0 0 #c99b5200}50%{box-shadow:0 0 0 9px #c99b5212}}
+.landing-pill svg{animation:landing-glow 3s ease-in-out infinite;border-radius:50%}
+@supports (animation-timeline:view()){
+  .landing-feature-card{animation:landing-scroll-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  .landing-universe .universe-copy{animation:landing-scroll-left linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  .landing-category-grid{animation:landing-scroll-right linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  .landing-cta .cta-content{animation:landing-scroll-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+}
+@keyframes landing-scroll-reveal{from{opacity:.15;transform:translateY(45px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes landing-scroll-left{from{opacity:.2;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
+@keyframes landing-scroll-right{from{opacity:.2;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){
+  html:has(.landing-page){scroll-behavior:auto}
+  .landing-page *, .landing-page *::before, .landing-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}
+}
+
+
+/* --------------------------------------------------------------------------
+   SMART BOUTIQUE — animation system shared by every application screen
+   CSS-only, dependency-free, and disabled for reduced-motion preferences.
+   -------------------------------------------------------------------------- */
+@keyframes sb-page-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes sb-soft-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sb-fade-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sb-shimmer {
+  0% { background-position: 110% 0; }
+  100% { background-position: -110% 0; }
+}
+
+/* Every route gets a restrained entrance; no JavaScript or layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  main.app-shell,
+  main.auth-shell,
+  main.setup-shell {
+    animation: sb-page-enter 480ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  .app-shell > .app-header {
+    animation: sb-fade-enter 420ms ease-out both;
+  }
+
+  .app-shell > :not(.app-header),
+  .auth-shell > *,
+  .setup-shell > * {
+    animation: sb-soft-enter 520ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  /* Content panels enter gently as each page is opened. */
+  .app-shell :is(
+    .dashboard-heading,
+    .dashboard-kpi-card,
+    .dashboard-card,
+    .dashboard-empty-banner,
+    .dashboard-filter-error,
+    .catalog-heading,
+    .catalog-toolbar,
+    .catalog-panel,
+    .catalog-card,
+    .stock-kpis > *,
+    .stock-operation-panel,
+    .stock-table-panel,
+    .sales-cash-warning,
+    .sales-success,
+    .sales-products,
+    .sales-cart,
+    .sales-history,
+    .cash-panel,
+    .expense-panel,
+    .report-panel,
+    .settings-panel,
+    .users-panel,
+    .audit-panel,
+    .notification-panel,
+    .refund-panel
+  ) {
+    animation: sb-soft-enter 460ms cubic-bezier(.2,.7,.2,1) both;
+    animation-delay: 45ms;
+  }
+
+  /* Scroll reveal only where the browser supports the native view timeline. */
+  @supports (animation-timeline: view()) {
+    .app-shell :is(
+      .dashboard-kpi-card,
+      .dashboard-card,
+      .stock-table-panel,
+      .stock-operation-panel,
+      .catalog-card,
+      .sales-history,
+      .report-panel,
+      .settings-panel,
+      .users-panel,
+      .audit-panel,
+      .notification-panel,
+      .refund-panel
+    ) {
+      animation: sb-soft-enter 520ms cubic-bezier(.2,.7,.2,1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 24%;
+    }
+  }
+
+  /* Premium micro-interactions: feedback without bouncing or distracting motion. */
+  .app-shell :is(
+    button:not(:disabled),
+    .catalog-nav a,
+    .app-header a,
+    .stock-table tbody tr,
+    .dashboard-kpi-card,
+    .dashboard-card,
+    .stock-table-panel,
+    .catalog-card,
+    .sales-product-card
+  ) {
+    transition:
+      transform 220ms cubic-bezier(.2,.7,.2,1),
+      box-shadow 220ms cubic-bezier(.2,.7,.2,1),
+      border-color 220ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .app-shell :is(button:not(:disabled), .catalog-nav a, .app-header a):hover {
+    transform: translateY(-2px);
+  }
+
+  .app-shell :is(.dashboard-kpi-card, .dashboard-card, .stock-table-panel, .catalog-card, .sales-product-card):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--navy) 10%, transparent);
+    border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+  }
+
+  .app-shell .stock-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 6%, var(--surface));
+  }
+
+  .auth-card,
+  .setup-panel,
+  .account-card {
+    transition: box-shadow 240ms ease, border-color 240ms ease;
+  }
+
+  .auth-card:focus-within,
+  .setup-panel:hover,
+  .account-card:hover {
+    border-color: color-mix(in srgb, var(--gold) 42%, var(--border));
+    box-shadow: 0 22px 58px color-mix(in srgb, var(--navy) 11%, transparent);
+  }
+}
+
+/* Keep controls tactile without affecting their dimensions or behavior. */
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled),
+[role="button"]:active,
+a:active {
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
