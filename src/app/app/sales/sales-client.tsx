@@ -38,7 +38,16 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, cu
 
   useEffect(() => {
     const pendingIntent = window.sessionStorage.getItem("smart-boutique-mobile-payment-intent");
-    if (pendingIntent) { setMobileIntentId(pendingIntent); setMobileStatus("PENDING"); }
+    if (!pendingIntent) return;
+
+    // Defer the restoration until after the effect has completed to avoid
+    // a synchronous state update during the effect.
+    const timeoutId = window.setTimeout(() => {
+      setMobileIntentId(pendingIntent);
+      setMobileStatus("PENDING");
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   const filtered = useMemo(() => {
