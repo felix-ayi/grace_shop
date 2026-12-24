@@ -1,6 +1,6 @@
 import "server-only";
 
-const API_BASE = (process.env.PAYGATE_GLOBAL_API_URL || "https://paygateglobal.com/api").replace(/\\/$/, "");
+const API_BASE = (process.env.PAYGATE_GLOBAL_API_URL || "https://paygateglobal.com/api").replace(/\/$/, "");
 
 function token() {
   const value = process.env.PAYGATE_GLOBAL_API_TOKEN;
