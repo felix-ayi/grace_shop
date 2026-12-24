@@ -80,6 +80,8 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
             body: JSON.stringify(draft.payload),
           });
         } catch {
+          setOnline(false);
+          setOfflineMessage("La connexion au serveur est instable. Les ventes restantes sont conservées localement.");
           break;
         }
         const result = await response.json().catch(() => ({})) as { error?: string };
@@ -184,6 +186,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
         });
       } catch (networkError) {
         if (networkError instanceof TypeError) {
+          setOnline(false);
           await queueSale(payload);
           return;
         }
@@ -225,7 +228,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
           </div>
         </div>)}
         <div className="sales-offline-actions">
-          <button type="button" className="catalog-primary-button" disabled={!online || syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
+          <button type="button" className="catalog-primary-button" disabled={!navigator.onLine || syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
         </div>
         <p className="sales-security-note">Aucun reçu officiel ni mouvement de stock n’est créé avant l’acceptation par le serveur. Les ventes refusées restent visibles pour correction.</p>
       </section> : null}
