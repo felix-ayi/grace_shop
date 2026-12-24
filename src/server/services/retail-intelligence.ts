@@ -73,7 +73,8 @@ export function answerRetailQuestion(question: string, context: AssistantContext
 
   if (/résumé|resume|situation|activité|activite|chiffre|vente/.test(query)) {
     const forecastText = context.forecast.available ? " La projection des 7 prochains jours est d’environ " + new Intl.NumberFormat("fr-TG").format(context.forecast.weeklyRevenue) + " FCFA." : " L’historique est encore insuffisant pour une prévision.";
-    return "Voici les indicateurs de la période affichée : " + context.revenue + " de chiffre d’affaires net, " + context.salesCount + " vente(s) et " + context.stockAlerts.length + " alerte(s) de stock." + forecastText;
+    const stockSummary = context.canViewStock ? context.stockAlerts.length + " alerte(s) de stock" : "état du stock non accessible avec vos droits";
+    return "Voici les indicateurs de la période affichée : " + context.revenue + " de chiffre d’affaires net, " + context.salesCount + " vente(s) et " + stockSummary + "." + forecastText;
   }
 
   return "Je peux vous aider à comprendre les ventes, estimer l’activité des 7 prochains jours, identifier les produits les plus vendus ou repérer les alertes de stock. Essayez une de ces questions.";
