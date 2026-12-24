@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { Barcode, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { findProductByBarcode, normalizeBarcode } from "@/lib/barcode-lookup";
 import Decimal from "decimal.js";
 import { formatQuantity, formatXof } from "@/lib/format";
 
@@ -23,6 +24,8 @@ const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille
 
 export default function SalesClient({ products, sales, cashOpen, canDiscount }: Props) {
   const [query, setQuery] = useState("");
+  const [barcodeInput, setBarcodeInput] = useState("");
+  const [barcodeFeedback, setBarcodeFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState("0");
   const [payments, setPayments] = useState<PaymentLine[]>([{ method: "CASH", amount: "0", cashReceived: "0" }]);
@@ -41,12 +44,37 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const total = Decimal.max(subtotal.minus(discountAmount), 0);
 
   function addProduct(product: Product) {
+    if (!new Decimal(product.quantityOnHand).gt(0)) {
+      setBarcodeFeedback({ kind: "error", message: product.name + " est en rupture de stock." });
+      return;
+    }
     setCart((current) => {
       const existing = current.find((line) => line.product.id === product.id);
       if (existing) return current.map((line) => line.product.id === product.id
         ? { ...line, quantity: String(new Decimal(/^\d+(?:[.,]\d{1,3})?$/.test(line.quantity) ? line.quantity.replace(",", ".") : "0").plus(1)) } : line);
       return [...current, { product, quantity: "1" }];
     });
+  }
+
+  function handleBarcodeSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const barcode = normalizeBarcode(barcodeInput);
+    if (!barcode) return;
+
+    const product = findProductByBarcode(products, barcode);
+    setBarcodeInput("");
+    if (!product) {
+      setBarcodeFeedback({ kind: "error", message: "Aucun produit actif ne correspond au code « " + barcode + " »." });
+      setQuery(barcode);
+      return;
+    }
+    if (!new Decimal(product.quantityOnHand).gt(0)) {
+      setBarcodeFeedback({ kind: "error", message: product.name + " est en rupture de stock." });
+      return;
+    }
+
+    addProduct(product);
+    setBarcodeFeedback({ kind: "success", message: product.name + " ajouté au panier." });
   }
 
   function updateQuantity(id: string, value: string) {
@@ -105,10 +133,31 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
       <div className="sales-layout">
         <section className="sales-products stock-table-panel">
           <div className="sales-panel-title"><div><p className="eyebrow">Catalogue disponible</p><h2>Choisir des produits</h2></div><span>{filtered.length} articles</span></div>
-          <label className="sales-search"><Search size={17}/><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher par nom, référence, code-barres…"/></label>
+          <form className="sales-barcode-form" onSubmit={handleBarcodeSubmit}>
+            <label htmlFor="sales-barcode-input"><Barcode size={18} aria-hidden="true"/> Scanner un code-barres</label>
+            <div className="sales-barcode-control">
+              <input
+                id="sales-barcode-input"
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                autoFocus
+                value={barcodeInput}
+                onChange={(event) => setBarcodeInput(event.target.value)}
+                placeholder="Placez le curseur ici puis scannez le produit"
+                aria-describedby="sales-barcode-help"
+              />
+              <button type="submit" className="catalog-primary-button" disabled={!barcodeInput.trim()}>Ajouter</button>
+            </div>
+            <p id="sales-barcode-help" className="sales-barcode-help">Lecteur USB ou Bluetooth en mode clavier : le produit est ajouté dès que le lecteur valide le scan (touche Entrée).</p>
+            {barcodeFeedback ? <p className={barcodeFeedback.kind === "success" ? "sales-barcode-feedback sales-barcode-success" : "sales-barcode-feedback sales-barcode-error"} role="status" aria-live="polite">{barcodeFeedback.message}</p> : null}
+          </form>
+          <label className="sales-search"><Search size={17}/><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ou rechercher par nom, référence, code-barres…"/></label>
           <div className="sales-product-grid">
-            {filtered.map((product) => <button type="button" className="sales-product-card" key={product.id} onClick={() => addProduct(product)}>
-              <span className="sales-product-category">{product.category}</span><strong>{product.name}</strong><small>{product.reference}</small><b>{formatXof(product.salePrice)}</b><span className="sales-product-stock">{formatQuantity(product.quantityOnHand)} {unitLabels[product.unit] ?? product.unit.toLowerCase()} disponibles</span>
+            {filtered.map((product) => <button type="button" className="sales-product-card" key={product.id} disabled={!new Decimal(product.quantityOnHand).gt(0)} onClick={() => addProduct(product)}>
+              <span className="sales-product-category">{product.category}</span><strong>{product.name}</strong><small>{product.reference}</small><b>{formatXof(product.salePrice)}</b><span className="sales-product-stock">{new Decimal(product.quantityOnHand).gt(0) ? formatQuantity(product.quantityOnHand) + " " + (unitLabels[product.unit] ?? product.unit.toLowerCase()) + " disponibles" : "Rupture de stock"}</span>
             </button>)}
             {filtered.length === 0 ? <p className="sales-empty">Aucun produit correspondant.</p> : null}
           </div>

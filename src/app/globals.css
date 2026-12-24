@@ -2215,3 +2215,20 @@ button:focus-visible {
 .receipt-toolbar>div{display:flex;align-items:center;gap:8px}.receipt-share-button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}@media print{.receipt-share-button{display:none!important}}
 
 .receipt-print-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.receipt-thermal-button{background:var(--surface-secondary)}
+
+
+/* Vente par code-barres */
+.sales-barcode-form{display:grid;gap:8px;margin:14px 0 12px;padding:14px;border:1px solid color-mix(in srgb,var(--gold) 48%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--gold) 5%,var(--surface))}
+.sales-barcode-form>label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;font-weight:750}
+.sales-barcode-form>label svg{color:var(--navy)}
+.sales-barcode-control{display:flex;gap:8px}
+.sales-barcode-control input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.sales-barcode-control input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sales-barcode-control button{flex:0 0 auto;min-height:46px;padding-inline:16px;white-space:nowrap}
+.sales-barcode-help{margin:0;color:var(--text-muted);font-size:11px;line-height:1.5}
+.sales-barcode-feedback{margin:0;padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.45}
+.sales-barcode-success{background:color-mix(in srgb,var(--ok) 9%,var(--surface));color:var(--ok)}
+.sales-barcode-error{background:color-mix(in srgb,var(--danger) 9%,var(--surface));color:var(--danger)}
+.sales-product-card:disabled{opacity:.58;cursor:not-allowed;transform:none;border-style:dashed}
+.sales-product-card:disabled:hover{border-color:var(--border);transform:none}
+@media(max-width:560px){.sales-barcode-control{flex-direction:column}.sales-barcode-control button{width:100%;justify-content:center}}
