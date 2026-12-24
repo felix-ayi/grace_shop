@@ -41,7 +41,7 @@ export default function ExpensesClient({ initial, canCreate }: { initial: Data; 
     </section>:null}
     <section className="stock-table-panel"><div className="stock-panel-heading"><div><p className="eyebrow">Historique</p><h2>Dernières dépenses</h2></div><span>100 opérations récentes</span></div>
       <div className="stock-table-scroll"><table className="stock-table"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Montant</th><th>Paiement</th><th>Enregistré par</th></tr></thead><tbody>
-        {initial.expenses.map(e=><tr key={e.id}><td>{new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeZone:"Africa/Lome"}).format(new Date(e.expenseDate))}</td><td><strong>{e.label}</strong>{e.description?<small>{e.description}</small>:null}</td><td>{e.category}</td><td><strong>{formatXof(e.amount)}</strong></td><td>{"Espèces"}</td><td>{e.createdBy}</td></tr>)}
+        {initial.expenses.map(e=><tr key={e.id}><td>{new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeZone:"Africa/Lome"}).format(new Date(e.expenseDate))}</td><td><strong>{e.label}</strong>{e.description?<small>{e.description}</small>:null}</td><td>{e.category}</td><td><strong>{formatXof(e.amount)}</strong></td><td>{e.paymentMethod==="CASH"?"Espèces":"Ancien paiement mobile"}</td><td>{e.createdBy}</td></tr>)}
         {initial.expenses.length===0?<tr><td colSpan={6}>Aucune dépense enregistrée.</td></tr>:null}
       </tbody></table></div>
     </section>
