@@ -4,13 +4,13 @@ Branche de travail : `feature/stock-operations`
 
 ## Modules présents dans le code
 
-- Catalogue : produits, catégories, archivage, historique des prix et permissions.
+- Catalogue : produits, catégories, recherche par nom/référence, archivage, historique des prix et permissions. Aucun champ ni parcours code-barres.
 - Stock : entrées sans fournisseur, coût moyen pondéré, ajustements, pertes, endommagés, seuils d'alerte.
 - Inventaire physique : comptage groupé, instantané du stock théorique, écart, mouvements et audit.
-- Caisse / ventes : sessions, panier, paiement espèces/TMoney/Flooz, mixte, contrôle de stock, idempotence et reçu séquentiel.
+- Caisse / ventes : sessions, panier, paiement espèces uniquement, contrôle de stock, idempotence et reçu séquentiel.
 - Reçus : page d'impression thermique et impression PDF par le navigateur.
-- Retours : demande, approbation, méthode de remboursement, remise en stock et notification.
-- Dépenses : catégories, montant, date et moyen de paiement.
+- Retours : demande, approbation, remboursement en espèces, remise en stock et notification.
+- Dépenses : catégories, montant, date et paiement en espèces.
 - Sessions de caisse et clôture journalière : comptage, écart, correction motivée et verrouillage.
 - Rapports : périodes, totaux, paiements, meilleurs produits, CSV compatible Excel et impression PDF.
 - Administration : utilisateurs, rôles, activation/désactivation, réinitialisation des mots de passe et révocation des sessions.
@@ -57,7 +57,7 @@ Le workflow GitHub Actions est configuré pour :
 - Upload d'images local/S3 non intégré.
 - Export CSV compatible Excel, pas XLSX natif.
 - PDF via impression navigateur, pas de génération serveur.
-- Aucun paiement mobile externe n'est déclenché par TMoney/Flooz.
+- Les paiements TMoney/Flooz ne font pas partie de cette version ; les anciennes valeurs historiques restent conservées dans la base pour préserver les enregistrements existants.
 - Le mode hors connexion ne couvre que la caisse déjà ouverte : le catalogue affiché reste utilisable dans l’onglet actif et les ventes sont mises en attente dans IndexedDB. Aucun reçu officiel ni mouvement de stock n’est créé avant validation serveur ; la date officielle est celle de cette validation.
 - Les pages privées et réponses API ne sont pas mises en cache. Après fermeture/rechargement hors connexion, l’application affiche la page de secours ; il faut retrouver le réseau pour rouvrir la caisse et synchroniser.
 - Les entrées/ajustements de stock, dépenses, remboursements, clôtures et rapports restent en ligne uniquement. Les ventes rejetées par le serveur (stock, caisse, droits ou session) sont bloquées pour vérification.
@@ -67,5 +67,6 @@ Le workflow GitHub Actions est configuré pour :
 ## Décisions de périmètre
 
 - Une seule boutique physique.
+- Pas de code-barres, de paiements TMoney/Flooz ni de fidélisation client dans cette version. Les anciennes valeurs de paiement sont conservées uniquement pour la lecture des historiques.
 - XOF et fuseau `Africa/Lome`.
 - Pas de gestion des fournisseurs dans cette version ; les entrées de stock restent disponibles sans fournisseur.
