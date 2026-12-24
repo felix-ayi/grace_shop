@@ -2295,3 +2295,168 @@ html:has(.landing-page){scroll-behavior:smooth}
   html:has(.landing-page){scroll-behavior:auto}
   .landing-page *, .landing-page *::before, .landing-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}
 }
+
+
+/* --------------------------------------------------------------------------
+   SMART BOUTIQUE — animation system shared by every application screen
+   CSS-only, dependency-free, and disabled for reduced-motion preferences.
+   -------------------------------------------------------------------------- */
+@keyframes sb-page-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes sb-soft-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sb-fade-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sb-shimmer {
+  0% { background-position: 110% 0; }
+  100% { background-position: -110% 0; }
+}
+
+/* Every route gets a restrained entrance; no JavaScript or layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  main.app-shell,
+  main.auth-shell,
+  main.setup-shell {
+    animation: sb-page-enter 480ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  .app-shell > .app-header {
+    animation: sb-fade-enter 420ms ease-out both;
+  }
+
+  .app-shell > :not(.app-header),
+  .auth-shell > *,
+  .setup-shell > * {
+    animation: sb-soft-enter 520ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  /* Content panels enter gently as each page is opened. */
+  .app-shell :is(
+    .dashboard-heading,
+    .dashboard-kpi-card,
+    .dashboard-card,
+    .dashboard-empty-banner,
+    .dashboard-filter-error,
+    .catalog-heading,
+    .catalog-toolbar,
+    .catalog-panel,
+    .catalog-card,
+    .stock-kpis > *,
+    .stock-operation-panel,
+    .stock-table-panel,
+    .sales-cash-warning,
+    .sales-success,
+    .sales-products,
+    .sales-cart,
+    .sales-history,
+    .cash-panel,
+    .expense-panel,
+    .report-panel,
+    .settings-panel,
+    .users-panel,
+    .audit-panel,
+    .notification-panel,
+    .refund-panel
+  ) {
+    animation: sb-soft-enter 460ms cubic-bezier(.2,.7,.2,1) both;
+    animation-delay: 45ms;
+  }
+
+  /* Scroll reveal only where the browser supports the native view timeline. */
+  @supports (animation-timeline: view()) {
+    .app-shell :is(
+      .dashboard-kpi-card,
+      .dashboard-card,
+      .stock-table-panel,
+      .stock-operation-panel,
+      .catalog-card,
+      .sales-history,
+      .report-panel,
+      .settings-panel,
+      .users-panel,
+      .audit-panel,
+      .notification-panel,
+      .refund-panel
+    ) {
+      animation: sb-soft-enter 520ms cubic-bezier(.2,.7,.2,1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 24%;
+    }
+  }
+
+  /* Premium micro-interactions: feedback without bouncing or distracting motion. */
+  .app-shell :is(
+    button:not(:disabled),
+    .catalog-nav a,
+    .app-header a,
+    .stock-table tbody tr,
+    .dashboard-kpi-card,
+    .dashboard-card,
+    .stock-table-panel,
+    .catalog-card,
+    .sales-product-card
+  ) {
+    transition:
+      transform 220ms cubic-bezier(.2,.7,.2,1),
+      box-shadow 220ms cubic-bezier(.2,.7,.2,1),
+      border-color 220ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .app-shell :is(button:not(:disabled), .catalog-nav a, .app-header a):hover {
+    transform: translateY(-2px);
+  }
+
+  .app-shell :is(.dashboard-kpi-card, .dashboard-card, .stock-table-panel, .catalog-card, .sales-product-card):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px color-mix(in srgb, var(--navy) 10%, transparent);
+    border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+  }
+
+  .app-shell .stock-table tbody tr:hover {
+    background: color-mix(in srgb, var(--gold) 6%, var(--surface));
+  }
+
+  .auth-card,
+  .setup-panel,
+  .account-card {
+    transition: box-shadow 240ms ease, border-color 240ms ease;
+  }
+
+  .auth-card:focus-within,
+  .setup-panel:hover,
+  .account-card:hover {
+    border-color: color-mix(in srgb, var(--gold) 42%, var(--border));
+    box-shadow: 0 22px 58px color-mix(in srgb, var(--navy) 11%, transparent);
+  }
+}
+
+/* Keep controls tactile without affecting their dimensions or behavior. */
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled),
+[role="button"]:active,
+a:active {
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
