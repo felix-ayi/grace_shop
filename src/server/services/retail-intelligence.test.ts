@@ -46,7 +46,12 @@ describe("assistant commercial", () => {
     expect(answer).toContain("rupture");
   });
 
-  it("respecte les droits d’accès au stock", () => {\n    const answer = answerRetailQuestion("Quels produits sont en rupture ?", { ...context, canViewStock: false, stockAlerts: [] });\n    expect(answer).toContain("ne dispose pas de l’autorisation");\n  });\n\n  it("répond aux questions de prévision avec une réserve explicite", () => {
+  it("respecte les droits d’accès au stock", () => {
+    const answer = answerRetailQuestion("Quels produits sont en rupture ?", { ...context, canViewStock: false, stockAlerts: [] });
+    expect(answer).toContain("ne dispose pas de l’autorisation");
+  });
+
+  it("répond aux questions de prévision avec une réserve explicite", () => {
     const answer = answerRetailQuestion("Quelle est la prévision de la semaine ?", context);
     expect(answer).toContain("7 prochains jours");
     expect(answer).toContain("estimation");
