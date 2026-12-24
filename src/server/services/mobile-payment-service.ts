@@ -94,7 +94,7 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
     sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
   } catch (error) {
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
-    throw new Error("Le paiement a été confirmé, mais la vente n’a pas pu être finalisée automatiquement. Faites vérifier cette transaction par un responsable avant de remettre les articles.");
+    return { intentId, status: "REVIEW_REQUIRED" as const, message: "Paiement confirmé, mais vente non finalisée. Un responsable doit rapprocher cette transaction avant la remise des articles." };
   }
   await prisma.mobilePaymentIntent.update({
     where: { id: intent.id },
