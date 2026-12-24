@@ -53,7 +53,7 @@ export default function Home() {
           <div className="hero-image-overlay" />
           <div className="hero-floating-card hero-card-top"><span className="hero-card-icon"><PackageCheck size={18} /></span><span><strong>Stock organisé</strong><small>Gardez le contrôle</small></span></div>
           <div className="hero-floating-card hero-card-bottom"><span className="hero-card-icon"><CreditCard size={18} /></span><span><strong>Ventes & encaissements</strong><small>Tout au même endroit</small></span></div>
-          <div className="hero-image-caption"><span /> L'exigence du commerce au quotidien</div>
+          <div className="hero-image-caption"><span /> L&apos;exigence du commerce au quotidien</div>
         </div>
         <div className="hero-decoration hero-decoration-one" /><div className="hero-decoration hero-decoration-two" />
       </section>
@@ -75,9 +75,9 @@ export default function Home() {
 
       <section className="landing-universe" id="univers">
         <div className="universe-copy">
-          <p className="landing-eyebrow">L'ESPRIT LA GRÂCE SHOP</p>
+          <p className="landing-eyebrow">L&apos;ESPRIT LA GRÂCE SHOP</p>
           <h2>Une boutique accueillante. Une gestion <em>bien pensée.</em></h2>
-          <p>Chaque journée compte. SMART BOUTIQUE vous aide à garder une vue d'ensemble sur les opérations, sans compliquer votre travail.</p>
+          <p>Chaque journée compte. SMART BOUTIQUE vous aide à garder une vue d&apos;ensemble sur les opérations, sans compliquer votre travail.</p>
           <Link className="landing-text-link" href="/login">Entrer dans mon espace <ArrowRight size={17} /></Link>
         </div>
         <div className="landing-category-grid">
