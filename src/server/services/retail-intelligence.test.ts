@@ -35,6 +35,7 @@ describe("assistant commercial", () => {
     forecast: buildRevenueForecast(Array(30).fill(5000)),
     revenue: "150 000 FCFA",
     salesCount: "12",
+    canViewStock: true,
     stockAlerts: [{ name: "Riz 5 kg", isOutOfStock: true }],
     topProducts: [{ name: "Huile 1 L", label: "75 000 FCFA" }],
   };
@@ -45,7 +46,7 @@ describe("assistant commercial", () => {
     expect(answer).toContain("rupture");
   });
 
-  it("répond aux questions de prévision avec une réserve explicite", () => {
+  it("respecte les droits d’accès au stock", () => {\n    const answer = answerRetailQuestion("Quels produits sont en rupture ?", { ...context, canViewStock: false, stockAlerts: [] });\n    expect(answer).toContain("ne dispose pas de l’autorisation");\n  });\n\n  it("répond aux questions de prévision avec une réserve explicite", () => {
     const answer = answerRetailQuestion("Quelle est la prévision de la semaine ?", context);
     expect(answer).toContain("7 prochains jours");
     expect(answer).toContain("estimation");
