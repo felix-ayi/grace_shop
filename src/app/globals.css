@@ -2524,6 +2524,11 @@ a:active {
 .forecast-trend {
   font-weight: 750;
 }
+.forecast-change {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
 .forecast-trend-up { color: var(--ok); }
 .forecast-trend-down { color: var(--danger); }
 .forecast-trend-stable { color: var(--text-muted); }
