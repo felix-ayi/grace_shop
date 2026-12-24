@@ -122,8 +122,11 @@ export async function updateOfflineSale(
     const transaction = database.transaction(STORE_NAME, "readwrite");
     const done = transactionComplete(transaction);
     const store = transaction.objectStore(STORE_NAME);
-    const existing = await requestValue(store.get(id)) as OfflineSaleDraft | undefined;
-    if (existing) store.put({ ...existing, ...patch });
+    const request = store.get(id);
+    request.onsuccess = () => {
+      const existing = request.result as OfflineSaleDraft | undefined;
+      if (existing) store.put({ ...existing, ...patch });
+    };
     await done;
   } finally {
     database.close();
