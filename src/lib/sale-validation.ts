@@ -9,6 +9,7 @@ const amount = z.string().trim()
 
 export const checkoutSchema = z.object({
   idempotencyKey: z.string().min(16).max(128),
+  customerId: z.string().uuid().nullable().optional(),
   items: z.array(z.object({
     productId: z.string().uuid(),
     quantity,
