@@ -41,6 +41,7 @@ export type AssistantContext = {
   forecast: RevenueForecast;
   revenue: string;
   salesCount: string;
+  canViewStock: boolean;
   stockAlerts: { name: string; isOutOfStock: boolean }[];
   topProducts: { name: string; label: string }[];
 };
