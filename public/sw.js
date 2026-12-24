@@ -1,4 +1,6 @@
-const CACHE_NAME = "grace-shop-public-v1";
+const CACHE_NAME = "smart-boutique-shell-v2";
+const CACHE_PREFIX = "smart-boutique-";
+const LEGACY_CACHE = "grace-shop-public-v1";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {
@@ -11,7 +13,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+      Promise.all(
+        keys
+          .filter((key) => (key.startsWith(CACHE_PREFIX) || key === LEGACY_CACHE) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key)),
+      ),
     ),
   );
   self.clients.claim();
@@ -21,6 +27,8 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  // Never cache API responses or authenticated HTML: they contain private business data.
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
@@ -33,15 +41,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith("/_next/static/") || ["style", "script", "font", "image"].includes(request.destination)) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) {
+      caches.match(request).then(async (cached) => {
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
-      })),
+      }),
     );
   }
 });

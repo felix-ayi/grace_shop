@@ -18,7 +18,7 @@ export default function OfflineStatus() {
   return (
     <div className="offline-status" role="status">
       <WifiOff size={16} aria-hidden="true" />
-      <span>Mode hors connexion : les ventes et modifications ne seront pas enregistrées.</span>
+      <span>Mode hors connexion : les ventes saisies dans la caisse peuvent être conservées localement ; les autres opérations nécessitent Internet.</span>
     </div>
   );
 }

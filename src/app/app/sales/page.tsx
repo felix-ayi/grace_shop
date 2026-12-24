@@ -40,5 +40,5 @@ async function SalesContent() {
     listRecentSales(30, hasPermission(actor.permissions, "sales:read:all") ? undefined : actor.id),
     getCashOverview(actor),
   ]);
-  return <SalesClient products={products} sales={sales} cashOpen={Boolean(cash.session)} canDiscount={hasPermission(actor.permissions, "discount:apply")} />;
+  return <SalesClient products={products} sales={sales} cashOpen={Boolean(cash.session)} canDiscount={hasPermission(actor.permissions, "discount:apply")} userId={actor.id} />;
 }
