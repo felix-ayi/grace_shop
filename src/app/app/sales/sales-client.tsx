@@ -30,6 +30,9 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [completed, setCompleted] = useState<{ saleId: string; receiptNumber: string | null; total: string } | null>(null);
+  const [mobilePhone, setMobilePhone] = useState("");
+  const [mobileIntentId, setMobileIntentId] = useState<string | null>(null);
+  const [mobileStatus, setMobileStatus] = useState<"PENDING" | "PAID" | "FAILED" | "EXPIRED" | null>(null);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr");
@@ -57,38 +60,65 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
     setPayments((current) => current.map((line, i) => i === index ? { ...line, ...patch } : line));
   }
 
+  async function pollMobilePayment(intentId: string) {
+    setMobileStatus("PENDING");
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      const response = await fetch("/api/payments/mobile/" + intentId, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Impossible de vérifier le paiement.");
+      if (result.status === "PAID") {
+        setMobileStatus("PAID");
+        setCompleted({ saleId: result.saleId, receiptNumber: result.receiptNumber ?? null, total: result.total });
+        setCart([]); setDiscount("0"); setNote(""); setMobileIntentId(null);
+        setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
+        return;
+      }
+      if (result.status === "FAILED" || result.status === "EXPIRED") {
+        setMobileStatus(result.status);
+        throw new Error(result.status === "EXPIRED" ? "La demande de paiement a expiré." : "Le paiement mobile a été refusé ou annulé.");
+      }
+    }
+    setMobileStatus("PENDING");
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
+    setBusy(true); setError("");
     try {
-      const response = await fetch("/api/sales", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idempotencyKey: crypto.randomUUID(),
-          items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
-          discountAmount: discount || "0",
-          note,
-          payments: payments.map((line) => ({
-            method: line.method,
-            amount: payments.length === 1 ? total.toFixed(0) : line.amount,
-            ...(line.method === "CASH" ? { cashReceived: line.cashReceived && line.cashReceived !== "0" ? line.cashReceived : (payments.length === 1 ? total.toFixed(0) : line.amount) } : {}),
-          })),
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "La vente n’a pas pu être enregistrée.");
-      setCompleted(result);
-      setCart([]);
-      setDiscount("0");
-      setNote("");
-      setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
+      const checkout = {
+        idempotencyKey: crypto.randomUUID(),
+        items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+        discountAmount: discount || "0", note,
+        payments: payments.map((line) => ({
+          method: line.method,
+          amount: payments.length === 1 ? total.toFixed(0) : line.amount,
+          ...(line.method === "CASH" ? { cashReceived: line.cashReceived && line.cashReceived !== "0" ? line.cashReceived : (payments.length === 1 ? total.toFixed(0) : line.amount) } : {}),
+        })),
+      };
+      if (payments.some((line) => line.method !== "CASH")) {
+        if (payments.length !== 1) throw new Error("Pour le paiement mobile, sélectionnez un seul moyen : TMoney ou Flooz. Les paiements mixtes restent possibles en espèces.");
+        if (!mobilePhone.trim()) throw new Error("Saisissez le numéro de téléphone qui recevra la demande de paiement.");
+        const response = await fetch("/api/payments/mobile", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ checkout, phoneNumber: mobilePhone }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Impossible de démarrer le paiement mobile.");
+        setMobileIntentId(result.intentId); setMobileStatus("PENDING");
+        await pollMobilePayment(result.intentId);
+      } else {
+        const response = await fetch("/api/sales", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(checkout),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "La vente n’a pas pu être enregistrée.");
+        setCompleted(result); setCart([]); setDiscount("0"); setNote("");
+        setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Une erreur est survenue.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   return (
@@ -139,9 +169,12 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
               {payments.length > 1 ? <button type="button" aria-label="Supprimer ce paiement" onClick={() => setPayments((current) => current.filter((_, i) => i !== index))}><Trash2 size={16}/></button> : null}
             </div>)}
             <label className="sales-note"><span>Note (facultative)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Remarque sur la vente"/></label>
+            {payments.length === 1 && payments[0].method !== "CASH" ? <label className="sales-note"><span>Numéro mobile money du client</span><input type="tel" inputMode="tel" autoComplete="tel" value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} placeholder="Ex. 90 00 00 00" required/></label> : null}
+            {mobileStatus === "PENDING" ? <p className="sales-security-note" role="status">Demande envoyée. Le client doit confirmer sur son téléphone. La vente et le stock ne seront validés qu’après confirmation du paiement.</p> : null}
+            {mobileIntentId && mobileStatus === "PENDING" ? <button type="button" className="catalog-secondary-button" disabled={busy} onClick={() => { setBusy(true); void pollMobilePayment(mobileIntentId).catch((e) => setError(e instanceof Error ? e.message : "Vérification impossible.")).finally(() => setBusy(false)); }}>Vérifier le paiement</button> : null}
           </div>
           {error ? <p className="sales-error" role="alert">{error}</p> : null}
-          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Enregistrement…" : "Valider et encaisser"}</button>
+          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Traitement…" : payments.length === 1 && payments[0].method !== "CASH" ? "Envoyer la demande de paiement" : "Valider et encaisser"}</button>
           <p className="sales-security-note">La vente et la sortie de stock sont enregistrées dans une même transaction.</p>
         </form>
       </div>
