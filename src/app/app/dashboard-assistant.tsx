@@ -12,7 +12,8 @@ type Props = {
   forecast: RevenueForecast;
   revenue: string;
   salesCount: string;
-  canViewStock: boolean;\n  stockAlerts: AssistantContext["stockAlerts"];
+  canViewStock: boolean;
+  stockAlerts: AssistantContext["stockAlerts"];
   topProducts: AssistantContext["topProducts"];
 };
 
@@ -63,7 +64,8 @@ export default function DashboardAssistant({ forecast, revenue, salesCount, canV
             <strong className="forecast-value">{money(forecast.weeklyRevenue)}</strong>
             <div className="forecast-meta">
               <span>Environ {money(forecast.dailyAverage)} par jour</span>
-              {forecast.changePercent !== null ? <span className="forecast-change">Évolution récente : {forecast.changePercent > 0 ? "+" : ""}{forecast.changePercent.toLocaleString("fr-TG", { maximumFractionDigits: 1 })} %</span> : null}\n              <span className={"forecast-trend forecast-trend-" + forecast.trend}>
+              {forecast.changePercent !== null ? <span className="forecast-change">Évolution récente : {forecast.changePercent > 0 ? "+" : ""}{forecast.changePercent.toLocaleString("fr-TG", { maximumFractionDigits: 1 })} %</span> : null}
+              <span className={"forecast-trend forecast-trend-" + forecast.trend}>
                 {forecast.trend === "up" ? "↗ Tendance en hausse" : forecast.trend === "down" ? "↘ Tendance en baisse" : "→ Tendance stable"}
               </span>
             </div>
