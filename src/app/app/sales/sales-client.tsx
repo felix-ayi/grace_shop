@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
 import Decimal from "decimal.js";
 import { formatQuantity, formatXof } from "@/lib/format";
@@ -33,6 +33,11 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const [mobilePhone, setMobilePhone] = useState("");
   const [mobileIntentId, setMobileIntentId] = useState<string | null>(null);
   const [mobileStatus, setMobileStatus] = useState<"PENDING" | "PAID" | "FAILED" | "EXPIRED" | "REVIEW_REQUIRED" | null>(null);
+
+  useEffect(() => {
+    const pendingIntent = window.sessionStorage.getItem("smart-boutique-mobile-payment-intent");
+    if (pendingIntent) { setMobileIntentId(pendingIntent); setMobileStatus("PENDING"); }
+  }, []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr");
@@ -70,16 +75,19 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
       if (result.status === "PAID") {
         setMobileStatus("PAID");
         setCompleted({ saleId: result.saleId, receiptNumber: result.receiptNumber ?? null, total: result.total });
-        setCart([]); setDiscount("0"); setNote(""); setMobileIntentId(null);
+        setCart([]); setDiscount("0"); setNote(""); setMobileIntentId(null); window.sessionStorage.removeItem("smart-boutique-mobile-payment-intent");
         setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
         return;
       }
       if (result.status === "REVIEW_REQUIRED") {
         setMobileStatus("REVIEW_REQUIRED");
+        window.sessionStorage.removeItem("smart-boutique-mobile-payment-intent");
         throw new Error(result.message || "Paiement confirmé, vente à rapprocher par un responsable.");
       }
       if (result.status === "FAILED" || result.status === "EXPIRED") {
         setMobileStatus(result.status);
+        window.sessionStorage.removeItem("smart-boutique-mobile-payment-intent");
+        setMobileIntentId(null);
         throw new Error(result.status === "EXPIRED" ? "La demande de paiement a expiré." : "Le paiement mobile a été refusé ou annulé.");
       }
     }
@@ -109,7 +117,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Impossible de démarrer le paiement mobile.");
-        setMobileIntentId(result.intentId); setMobileStatus("PENDING");
+        setMobileIntentId(result.intentId); setMobileStatus("PENDING"); window.sessionStorage.setItem("smart-boutique-mobile-payment-intent", result.intentId);
         await pollMobilePayment(result.intentId);
       } else {
         const response = await fetch("/api/sales", {
@@ -178,7 +186,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
             {mobileIntentId && mobileStatus === "PENDING" ? <button type="button" className="catalog-secondary-button" disabled={busy} onClick={() => { setBusy(true); void pollMobilePayment(mobileIntentId).catch((e) => setError(e instanceof Error ? e.message : "Vérification impossible.")).finally(() => setBusy(false)); }}>Vérifier le paiement</button> : null}
           </div>
           {error ? <p className="sales-error" role="alert">{error}</p> : null}
-          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || (mobileIntentId !== null && mobileStatus === "PENDING") || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Traitement…" : payments.length === 1 && payments[0].method !== "CASH" ? "Envoyer la demande de paiement" : "Valider et encaisser"}</button>
+          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || (mobileIntentId !== null && mobileStatus === "PENDING") || mobileStatus === "REVIEW_REQUIRED" || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Traitement…" : payments.length === 1 && payments[0].method !== "CASH" ? "Envoyer la demande de paiement" : "Valider et encaisser"}</button>
           <p className="sales-security-note">La vente et la sortie de stock sont enregistrées dans une même transaction.</p>
         </form>
       </div>
