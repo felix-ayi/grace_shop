@@ -226,13 +226,13 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
           <div className="sales-offline-draft-actions">
             <span className={draft.status === "blocked" ? "sales-offline-state sales-offline-state-blocked" : "sales-offline-state"}>{draft.status === "blocked" ? "À vérifier" : "En attente"}</span>
             {draft.status === "blocked" ? <>
-              <button type="button" className="catalog-secondary-button" disabled={!navigator.onLine || syncing} onClick={async () => { await updateOfflineSale(draft.id, { status: "pending", error: undefined }); await refreshOfflineDrafts(); await syncPendingSales(); }}>Retenter</button>
+              <button type="button" className="catalog-secondary-button" disabled={syncing} onClick={async () => { await updateOfflineSale(draft.id, { status: "pending", error: undefined }); await refreshOfflineDrafts(); await syncPendingSales(); }}>Retenter</button>
               <button type="button" className="catalog-secondary-button" onClick={async () => { await removeOfflineSale(draft.id); await refreshOfflineDrafts(); }}>Supprimer</button>
             </> : null}
           </div>
         </div>)}
         <div className="sales-offline-actions">
-          <button type="button" className="catalog-primary-button" disabled={!navigator.onLine || syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
+          <button type="button" className="catalog-primary-button" disabled={syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
         </div>
         <p className="sales-security-note">Aucun reçu officiel ni mouvement de stock n’est créé avant l’acceptation par le serveur. La date officielle est celle de cette validation. Les ventes refusées restent visibles pour correction.</p>
       </section> : null}
