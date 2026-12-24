@@ -17,12 +17,12 @@ type Sale = {
 type CartLine = { product: Product; quantity: string };
 type Customer = { id: string; fullName: string; phone: string; pointsBalance: number };
 type PaymentLine = { method: "CASH" | "TMONEY" | "FLOOZ"; amount: string; cashReceived: string };
-type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean; customers: Customer[] };
+type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean; customers: Customer[]; canManageCustomers: boolean };
 
 const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
-export default function SalesClient({ products, sales, cashOpen, canDiscount, customers }: Props) {
+export default function SalesClient({ products, sales, cashOpen, canDiscount, customers, canManageCustomers }: Props) {
   const [query, setQuery] = useState("");
   const [customerId, setCustomerId] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -165,7 +165,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, cu
         </section>
         <form className="sales-cart stock-table-panel" onSubmit={submit}>
           <div className="sales-panel-title"><div><p className="eyebrow">Encaissement</p><h2>Panier</h2></div><span>{cart.length} ligne(s)</span></div>
-          <label className="sales-note"><span>Client (facultatif)</span><select value={customerId} onChange={(e) => setCustomerId(e.target.value)}><option value="">Vente sans compte fidélité</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.fullName} · {customer.phone} · {customer.pointsBalance} pts</option>)}</select><small>1 point par tranche de 1 000 FCFA. Les points sont crédités après validation du paiement.</small><a href="/app/customers">Enregistrer un nouveau client</a></label>
+          <label className="sales-note"><span>Client (facultatif)</span><select value={customerId} onChange={(e) => setCustomerId(e.target.value)}><option value="">Vente sans compte fidélité</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.fullName} · {customer.phone} · {customer.pointsBalance} pts</option>)}</select><small>1 point par tranche de 1 000 FCFA. Les points sont crédités après validation du paiement.</small>{canManageCustomers ? <a href="/app/customers">Enregistrer un nouveau client</a> : null}</label>
           <div className="sales-cart-lines">
             {cart.map((line) => <div className="sales-cart-line" key={line.product.id}>
               <div className="sales-cart-line-name"><strong>{line.product.name}</strong><small>{formatXof(line.product.salePrice)} / {unitLabels[line.product.unit] ?? line.product.unit.toLowerCase()}</small></div>
