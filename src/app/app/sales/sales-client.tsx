@@ -117,7 +117,12 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Impossible de démarrer le paiement mobile.");
-        setMobileIntentId(result.intentId); setMobileStatus("PENDING"); window.sessionStorage.setItem("smart-boutique-mobile-payment-intent", result.intentId);
+        setMobileIntentId(result.intentId);
+        if (result.status === "REVIEW_REQUIRED") {
+          setMobileStatus("REVIEW_REQUIRED");
+          throw new Error(result.message || "Vérifiez cette transaction auprès du prestataire avant de recommencer.");
+        }
+        setMobileStatus("PENDING"); window.sessionStorage.setItem("smart-boutique-mobile-payment-intent", result.intentId);
         await pollMobilePayment(result.intentId);
       } else {
         const response = await fetch("/api/sales", {
