@@ -149,6 +149,15 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
       where: { id: refund.saleId },
       data: { refundedAmount, status: refundedAmount.gte(refund.sale.total) ? "REFUNDED" : "PARTIALLY_REFUNDED" },
     });
+    if (refund.sale.customerId && refund.sale.pointsAwarded > 0) {
+      const targetReversed = new Decimal(refund.sale.pointsAwarded).mul(refundedAmount).div(refund.sale.total).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber();
+      const pointsToReverse = Math.max(0, targetReversed - refund.sale.pointsReversed);
+      if (pointsToReverse > 0) {
+        await tx.customer.update({ where: { id: refund.sale.customerId }, data: { pointsBalance: { decrement: pointsToReverse } } });
+        await tx.loyaltyEntry.create({ data: { customerId: refund.sale.customerId, refundId: refund.id, type: "REFUND_REVERSAL", points: -pointsToReverse, description: "Retrait des points après remboursement" } });
+        await tx.sale.update({ where: { id: refund.saleId }, data: { pointsReversed: targetReversed } });
+      }
+    }
     await tx.refund.update({ where: { id: refund.id }, data: { status: "COMPLETED", refundMethod: parsed.data.paymentMethod, processedAt: new Date() } });
     await tx.notification.create({
       data: {
