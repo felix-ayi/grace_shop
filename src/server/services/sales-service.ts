@@ -24,12 +24,12 @@ async function serializable<T>(work: (tx: Prisma.TransactionClient) => Promise<T
 export async function listPosProducts() {
   const products = await prisma.product.findMany({
     where: { isActive: true, archivedAt: null, quantityOnHand: { gt: 0 } },
-    select: { id: true, name: true, reference: true, barcode: true, salePrice: true, quantityOnHand: true, unit: true, category: { select: { name: true } } },
+    select: { id: true, name: true, reference: true, salePrice: true, quantityOnHand: true, unit: true, category: { select: { name: true } } },
     orderBy: [{ name: "asc" }],
   });
   return products.map((product) => ({
     id: product.id, name: product.name, reference: product.reference,
-    barcode: product.barcode, salePrice: product.salePrice.toString(),
+    salePrice: product.salePrice.toString(),
     quantityOnHand: product.quantityOnHand.toString(), unit: product.unit,
     category: product.category.name,
   }));
