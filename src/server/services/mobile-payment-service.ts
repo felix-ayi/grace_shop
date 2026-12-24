@@ -8,7 +8,12 @@ import { mapPayGatePaymentStatus, mobilePaymentStartSchema, type PayGatePaymentS
 import { getPayGatePaymentStatus, initiatePayGatePayment } from "@/server/payments/paygate-client";
 import { checkoutSale } from "@/server/services/sales-service";
 
-function normalizePhone(value: string) { return value.trim().replace(/^\\+?228/, ""); }
+function normalizePhone(value: string) {
+  const phone = value.trim();
+  if (phone.startsWith("+228")) return phone.slice(4);
+  if (phone.startsWith("228") && phone.length > 8) return phone.slice(3);
+  return phone;
+}
 
 async function calculateMobileAmount(actor: AuthenticatedUser, input: unknown) {
   const parsed = checkoutSchema.safeParse(input);
