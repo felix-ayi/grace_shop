@@ -59,9 +59,12 @@ export async function listRecentSales(limit = 50, cashierId?: string) {
   }));
 }
 
-export async function checkoutSale(actor: AuthenticatedUser, input: unknown) {
+export async function checkoutSale(actor: AuthenticatedUser, input: unknown, options: { verifiedMobilePayment?: boolean } = {}) {
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Vente invalide.");
+  if (!options.verifiedMobilePayment && parsed.data.payments.some((payment) => payment.method !== "CASH")) {
+    throw new Error("Les paiements TMoney et Flooz doivent être confirmés par le prestataire avant la validation de la vente.");
+  }
 
   const existing = await prisma.sale.findUnique({
     where: { idempotencyKey: parsed.data.idempotencyKey },
