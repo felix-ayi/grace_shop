@@ -8,7 +8,7 @@ type Data={
  period:{start:string;end:string};canViewExpenses:boolean;canViewProfit:boolean;salesCount:number;grossSales:string;refunds:string;revenue:string;quantitySold:string;expenses:string|null;expenseCount:number|null;estimatedResult:string|null;
  payments:{method:string;amount:string}[];topProducts:{id:string;name:string;quantity:string;revenue:string}[];
 };
-const paymentLabels:Record<string,string>={CASH:"Espèces",TMONEY:"TMoney",FLOOZ:"Flooz"};
+const paymentLabels:Record<string,string>={CASH:"Espèces",TMONEY:"Ancien paiement mobile",FLOOZ:"Ancien paiement mobile"};
 export default function ReportsClient({initial}:{initial:Data}){
  const [start,setStart]=useState(initial.period.start);const [end,setEnd]=useState(initial.period.end);
  const router=useRouter();
