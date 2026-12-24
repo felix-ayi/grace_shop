@@ -22,7 +22,6 @@ export type CatalogProduct = {
   id: string;
   name: string;
   reference: string;
-  barcode: string | null;
   description: string | null;
   imageUrl: string | null;
   purchasePrice: string;
@@ -138,7 +137,6 @@ export async function listCatalog(
     where.OR = [
       { name: { contains: search, mode: "insensitive" } },
       { reference: { contains: search, mode: "insensitive" } },
-      { barcode: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -152,7 +150,7 @@ export async function listCatalog(
     const normalizedSearch = normalizeSearch(search);
     filtered = filtered.filter((product) => {
       const searchable = normalizeSearch(
-        [product.name, product.reference, product.barcode ?? ""].join(" "),
+        [product.name, product.reference].join(" "),
       );
       return searchable.includes(normalizedSearch);
     });
@@ -179,7 +177,6 @@ export async function listCatalog(
       id: product.id,
       name: product.name,
       reference: product.reference,
-      barcode: product.barcode,
       description: product.description,
       imageUrl: product.imageUrl,
       purchasePrice: product.purchasePrice.toString(),
@@ -351,7 +348,6 @@ export async function createProduct(
       data: {
         name: parsed.data.name,
         reference: parsed.data.reference,
-        barcode: parsed.data.barcode,
         description: parsed.data.description,
         imageUrl: parsed.data.imageUrl,
         purchasePrice,
@@ -456,7 +452,6 @@ export async function updateProduct(
       data: {
         name: parsed.data.name,
         reference: parsed.data.reference,
-        barcode: parsed.data.barcode,
         description: parsed.data.description,
         imageUrl: parsed.data.imageUrl,
         purchasePrice,
