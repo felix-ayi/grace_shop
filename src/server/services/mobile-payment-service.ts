@@ -15,6 +15,32 @@ function normalizePhone(value: string) {
   return phone;
 }
 
+async function flagPaymentForReview(intent: {
+  id: string; cashierId: string; identifier: string; amount: { toString(): string }; method: string;
+}, reason: string) {
+  await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
+  const managers = await prisma.user.findMany({
+    where: { status: "ACTIVE", role: { key: { in: ["ADMINISTRATOR", "MANAGER"] } } },
+    select: { id: true },
+  });
+  if (managers.length) {
+    await prisma.notification.createMany({
+      data: managers.map(({ id }) => ({
+        userId: id, type: "SALE" as const, title: "Paiement mobile à rapprocher",
+        message: `${intent.method} · ${intent.amount.toString()} FCFA · ${reason}`.slice(0, 500),
+        entityType: "MobilePaymentIntent", entityId: intent.id,
+      })),
+    });
+  }
+  await prisma.auditLog.create({
+    data: {
+      actorId: intent.cashierId, action: "MOBILE_PAYMENT_REVIEW_REQUIRED",
+      entityType: "MobilePaymentIntent", entityId: intent.id,
+      afterState: { identifier: intent.identifier, amount: intent.amount.toString(), method: intent.method, reason },
+    },
+  });
+}
+
 async function calculateMobileAmount(actor: AuthenticatedUser, input: unknown) {
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Vente invalide.");
@@ -71,8 +97,8 @@ export async function startMobilePayment(actor: AuthenticatedUser, input: unknow
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { txReference: initiated.txReference } });
     return { intentId: intent.id, status: "PENDING" as const, amount: String(amount), method };
   } catch {
-    await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
-    return { intentId: intent.id, status: "REVIEW_REQUIRED" as const, message: "Le prestataire n’a pas retourné une réponse exploitable. Ne relancez pas le paiement avant d’avoir vérifié l’état de cette transaction dans le tableau de bord marchand." };
+    await flagPaymentForReview(intent, "Réponse du prestataire incertaine. Vérifier le tableau de bord marchand avant toute nouvelle demande.");
+    return { intentId: intent.id, status: "REVIEW_REQUIRED" as const, message: "Le prestataire n’a pas retourné une réponse exploitable. Un responsable a été averti ; ne relancez pas le paiement avant rapprochement." };
   }
 }
 
@@ -97,8 +123,8 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
   if (providerResult.amount !== undefined && providerResult.amount !== null) {
     const confirmedAmount = new Decimal(String(providerResult.amount));
     if (!confirmedAmount.isFinite() || !confirmedAmount.eq(intent.amount)) {
-      await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
-      return { intentId, status: "REVIEW_REQUIRED" as const, message: "Le montant confirmé par le prestataire ne correspond pas au montant attendu. Rapprochement manuel obligatoire." };
+      await flagPaymentForReview(intent, "Le montant confirmé diffère du montant attendu.");
+      return { intentId, status: "REVIEW_REQUIRED" as const, message: "Le montant confirmé diffère du montant attendu. Un responsable a été averti pour rapprochement." };
     }
   }
   const checkout = checkoutSchema.parse(intent.checkoutPayload);
@@ -106,8 +132,8 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
   try {
     sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
   } catch {
-    await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
-    return { intentId, status: "REVIEW_REQUIRED" as const, message: "Paiement confirmé, mais vente non finalisée. Un responsable doit rapprocher cette transaction avant la remise des articles." };
+    await flagPaymentForReview(intent, "Paiement confirmé mais vente non finalisée.");
+    return { intentId, status: "REVIEW_REQUIRED" as const, message: "Paiement confirmé, mais vente non finalisée. Un responsable a été averti ; aucun article ne doit être remis avant rapprochement." };
   }
   await prisma.mobilePaymentIntent.update({
     where: { id: intent.id },
