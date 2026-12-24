@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { AuthenticatedUser } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 import { checkoutSchema } from "@/lib/sale-validation";
+import { calculateEarnedPoints } from "@/lib/loyalty";
 
 function decimal(value: string | number | { toString(): string }): Decimal {
   return new Decimal(value.toString());
@@ -220,7 +221,7 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown, opt
     if (parsed.data.customerId) {
       const customer = await tx.customer.findUnique({ where: { id: parsed.data.customerId } });
       if (!customer) throw new Error("Client introuvable. Actualisez la liste des clients.");
-      pointsAwarded = total.div(1000).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber();
+      pointsAwarded = calculateEarnedPoints(total.toNumber());
       await tx.customer.update({ where: { id: customer.id }, data: { pointsBalance: { increment: pointsAwarded }, totalSpent: { increment: total } } });
       if (pointsAwarded > 0) await tx.loyaltyEntry.create({ data: { customerId: customer.id, saleId: sale.id, type: "EARN", points: pointsAwarded, description: "Achat — 1 point par tranche de 1 000 FCFA" } });
       await tx.sale.update({ where: { id: sale.id }, data: { pointsAwarded } });
