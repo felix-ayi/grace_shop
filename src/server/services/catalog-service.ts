@@ -516,7 +516,6 @@ function mapProduct(product: {
   id: string;
   name: string;
   reference: string;
-  barcode: string | null;
   description: string | null;
   imageUrl: string | null;
   purchasePrice: Decimal;
@@ -532,7 +531,6 @@ function mapProduct(product: {
     id: product.id,
     name: product.name,
     reference: product.reference,
-    barcode: product.barcode,
     description: product.description,
     imageUrl: product.imageUrl,
     purchasePrice: product.purchasePrice.toString(),
