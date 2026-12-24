@@ -25,10 +25,10 @@ type Sale = {
   items: { name: string; quantity: string; total: string }[];
 };
 type CartLine = { product: Product; quantity: string };
-type PaymentLine = { method: "CASH" | "TMONEY" | "FLOOZ"; amount: string; cashReceived: string };
+type PaymentLine = { method: "CASH"; amount: string; cashReceived: string };
 type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean; userId: string };
 
-const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
+const methodLabels: Record<string, string> = { CASH: "Espèces" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
 export default function SalesClient({ products, sales, cashOpen, canDiscount, userId }: Props) {
@@ -272,14 +272,12 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
             <div className="sales-grand-total"><span>Total à payer</span><strong>{formatXof(total)}</strong></div>
           </div>
           <div className="sales-payment-section">
-            <div className="sales-panel-title"><h3>Paiement</h3><button type="button" className="sales-add-payment" disabled={payments.length >= 3} onClick={() => setPayments((current) => current.length === 1
-              ? [{ ...current[0], amount: total.toFixed(0), cashReceived: current[0].method === "CASH" && current[0].cashReceived === "0" ? total.toFixed(0) : current[0].cashReceived }, { method: "TMONEY", amount: "0", cashReceived: "0" }]
-              : [...current, { method: "TMONEY", amount: "0", cashReceived: "0" }])}><Plus size={15}/> Paiement mixte</button></div>
+            <div className="sales-panel-title"><h3>Paiement</h3></div>
             {payments.map((line, index) => <div className="sales-payment-row" key={index}>
-              <label><span>Moyen</span><select value={line.method} onChange={(e) => updatePayment(index, { method: e.target.value as PaymentLine["method"], cashReceived: "0" })}><option value="CASH">Espèces</option><option value="TMONEY">TMoney</option><option value="FLOOZ">Flooz</option></select></label>
-              <label><span>{payments.length === 1 ? "Montant total" : "Montant affecté"}</span>{payments.length === 1 ? <strong>{formatXof(total)}</strong> : <input inputMode="numeric" value={line.amount} onChange={(e) => updatePayment(index, { amount: e.target.value })}/>}</label>
-              {line.method === "CASH" ? <label><span>Espèces reçues</span><input inputMode="numeric" value={line.cashReceived === "0" ? (payments.length === 1 ? total.toFixed(0) : line.amount) : line.cashReceived} onChange={(e) => updatePayment(index, { cashReceived: e.target.value })}/></label> : null}
-              {payments.length > 1 ? <button type="button" aria-label="Supprimer ce paiement" onClick={() => setPayments((current) => current.filter((_, i) => i !== index))}><Trash2 size={16}/></button> : null}
+              <label><span>Moyen</span><select value="CASH" disabled><option value="CASH">Espèces</option></select></label>
+              <label><span>"Montant total"</span><strong>{formatXof(total)}</strong></label>
+              <label><span>Espèces reçues</span><input inputMode="numeric" value={line.cashReceived === "0" ? total.toFixed(0) : line.cashReceived} onChange={(e) => updatePayment(index, { cashReceived: e.target.value })}/></label>
+              
             </div>)}
             <label className="sales-note"><span>Note (facultative)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Remarque sur la vente"/></label>
           </div>
