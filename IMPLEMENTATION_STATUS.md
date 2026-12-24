@@ -58,7 +58,7 @@ Le workflow GitHub Actions est configuré pour :
 - Export CSV compatible Excel, pas XLSX natif.
 - PDF via impression navigateur, pas de génération serveur.
 - Aucun paiement mobile externe n'est déclenché par TMoney/Flooz.
-- Le mode hors connexion ne couvre que la caisse déjà ouverte : le catalogue affiché reste utilisable dans l’onglet actif et les ventes sont mises en attente dans IndexedDB. Aucun reçu officiel ni mouvement de stock n’est créé avant validation serveur.
+- Le mode hors connexion ne couvre que la caisse déjà ouverte : le catalogue affiché reste utilisable dans l’onglet actif et les ventes sont mises en attente dans IndexedDB. Aucun reçu officiel ni mouvement de stock n’est créé avant validation serveur ; la date officielle est celle de cette validation.
 - Les pages privées et réponses API ne sont pas mises en cache. Après fermeture/rechargement hors connexion, l’application affiche la page de secours ; il faut retrouver le réseau pour rouvrir la caisse et synchroniser.
 - Les entrées/ajustements de stock, dépenses, remboursements, clôtures et rapports restent en ligne uniquement. Les ventes rejetées par le serveur (stock, caisse, droits ou session) sont bloquées pour vérification.
 - Tests E2E Playwright, tests de concurrence prolongés, test de restauration isolé et captures responsive à compléter.

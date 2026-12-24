@@ -66,6 +66,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
   const syncPendingSales = useCallback(async () => {
     if (!navigator.onLine || syncingRef.current) return;
     syncingRef.current = true;
+    setOnline(true);
     setSyncing(true);
     let synced = 0;
     try {
@@ -233,7 +234,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
         <div className="sales-offline-actions">
           <button type="button" className="catalog-primary-button" disabled={!navigator.onLine || syncing || offlineDrafts.every((draft) => draft.status === "blocked")} onClick={() => void syncPendingSales()}>{syncing ? "Synchronisation…" : "Synchroniser maintenant"}</button>
         </div>
-        <p className="sales-security-note">Aucun reçu officiel ni mouvement de stock n’est créé avant l’acceptation par le serveur. Les ventes refusées restent visibles pour correction.</p>
+        <p className="sales-security-note">Aucun reçu officiel ni mouvement de stock n’est créé avant l’acceptation par le serveur. La date officielle est celle de cette validation. Les ventes refusées restent visibles pour correction.</p>
       </section> : null}
             {!cashOpen ? <section className="sales-cash-warning" role="status"><strong>Aucune session de caisse ouverte.</strong><span>Ouvrez une session avant de pouvoir encaisser une vente.</span><a href="/app/cash">Ouvrir la caisse</a></section> : null}
       {completed ? <section className="sales-success" role="status">
