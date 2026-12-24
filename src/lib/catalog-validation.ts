@@ -22,12 +22,6 @@ export const productCreateSchema = z.object({
     .trim()
     .min(1, "La référence est requise.")
     .max(80, "La référence ne peut pas dépasser 80 caractères."),
-  barcode: z
-    .string()
-    .trim()
-    .max(80, "Le code-barres ne peut pas dépasser 80 caractères.")
-    .optional()
-    .transform((value) => (value ? value : null)),
   description: z
     .string()
     .trim()
