@@ -4,6 +4,7 @@ import { requirePagePermission } from "@/server/auth/dal";
 import { hasPermission } from "@/server/auth/permission-catalog";
 import { listPosProducts, listRecentSales } from "@/server/services/sales-service";
 import { getCashOverview } from "@/server/services/cash-service";
+import { listCustomers } from "@/server/services/customer-service";
 import SalesClient from "./sales-client";
 
 export default function SalesPage() {
@@ -18,7 +19,7 @@ export default function SalesPage() {
           <a href="/app">Tableau de bord</a>
           <a href="/app/products">Produits</a>
           <a href="/app/stock">Stock</a>
-          <a href="/app/sales" aria-current="page">Caisse</a>
+          <a href="/app/sales" aria-current="page">Caisse</a><a href="/app/customers">Clients & fidélité</a>
           <a href="/app/expenses">Dépenses</a>
           <a href="/app/cash">Clôture</a><a href="/app/refunds">Retours</a><a href="/app/reports">Rapports</a>
         <a href="/app/notifications">Notifications</a><a href="/app/closing">Clôture journalière</a></nav>
@@ -35,10 +36,11 @@ export default function SalesPage() {
 
 async function SalesContent() {
   const actor = await requirePagePermission("sales:create");
-  const [products, sales, cash] = await Promise.all([
+  const [products, sales, cash, customers] = await Promise.all([
     listPosProducts(),
     listRecentSales(30, hasPermission(actor.permissions, "sales:read:all") ? undefined : actor.id),
     getCashOverview(actor),
+    listCustomers(200),
   ]);
-  return <SalesClient products={products} sales={sales} cashOpen={Boolean(cash.session)} canDiscount={hasPermission(actor.permissions, "discount:apply")} />;
+  return <SalesClient products={products} sales={sales} cashOpen={Boolean(cash.session)} canDiscount={hasPermission(actor.permissions, "discount:apply")} customers={customers} />;
 }
