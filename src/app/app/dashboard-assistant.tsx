@@ -12,7 +12,7 @@ type Props = {
   forecast: RevenueForecast;
   revenue: string;
   salesCount: string;
-  stockAlerts: AssistantContext["stockAlerts"];
+  canViewStock: boolean;\n  stockAlerts: AssistantContext["stockAlerts"];
   topProducts: AssistantContext["topProducts"];
 };
 
@@ -27,12 +27,12 @@ function money(value: number): string {
   return new Intl.NumberFormat("fr-TG", { maximumFractionDigits: 0 }).format(value) + " FCFA";
 }
 
-export default function DashboardAssistant({ forecast, revenue, salesCount, stockAlerts, topProducts }: Props) {
+export default function DashboardAssistant({ forecast, revenue, salesCount, canViewStock, stockAlerts, topProducts }: Props) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("Bonjour ! Je suis votre assistant de gestion. Je peux analyser les indicateurs disponibles et vous aider à repérer les priorités de la boutique.");
   const [lastQuestion, setLastQuestion] = useState("");
 
-  const context: AssistantContext = { forecast, revenue, salesCount, stockAlerts, topProducts };
+  const context: AssistantContext = { forecast, revenue, salesCount, canViewStock, stockAlerts, topProducts };
 
   function ask(value: string) {
     const clean = value.trim();
@@ -63,7 +63,7 @@ export default function DashboardAssistant({ forecast, revenue, salesCount, stoc
             <strong className="forecast-value">{money(forecast.weeklyRevenue)}</strong>
             <div className="forecast-meta">
               <span>Environ {money(forecast.dailyAverage)} par jour</span>
-              <span className={"forecast-trend forecast-trend-" + forecast.trend}>
+              {forecast.changePercent !== null ? <span className="forecast-change">Évolution récente : {forecast.changePercent > 0 ? "+" : ""}{forecast.changePercent.toLocaleString("fr-TG", { maximumFractionDigits: 1 })} %</span> : null}\n              <span className={"forecast-trend forecast-trend-" + forecast.trend}>
                 {forecast.trend === "up" ? "↗ Tendance en hausse" : forecast.trend === "down" ? "↘ Tendance en baisse" : "→ Tendance stable"}
               </span>
             </div>
