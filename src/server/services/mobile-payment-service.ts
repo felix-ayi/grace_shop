@@ -55,6 +55,7 @@ async function calculateMobileAmount(actor: AuthenticatedUser, input: unknown) {
 export async function startMobilePayment(actor: AuthenticatedUser, input: unknown) {
   const request = mobilePaymentStartSchema.safeParse(input);
   if (!request.success) throw new Error(request.error.issues[0]?.message ?? "Informations de paiement invalides.");
+  if (!process.env.PAYGATE_GLOBAL_API_TOKEN) throw new Error("Les paiements mobiles ne sont pas configurés. Ajoutez PAYGATE_GLOBAL_API_TOKEN.");
   const phoneNumber = normalizePhone(request.data.phoneNumber);
   const { parsed, amount, method } = await calculateMobileAmount(actor, request.data.checkout);
   const identifier = "SB-" + randomUUID();
@@ -69,9 +70,9 @@ export async function startMobilePayment(actor: AuthenticatedUser, input: unknow
     const initiated = await initiatePayGatePayment({ phoneNumber, amount, identifier, network: method });
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { txReference: initiated.txReference } });
     return { intentId: intent.id, status: "PENDING" as const, amount: String(amount), method };
-  } catch (error) {
-    await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "FAILED" } });
-    throw error;
+  } catch {
+    await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
+    return { intentId: intent.id, status: "REVIEW_REQUIRED" as const, message: "Le prestataire n’a pas retourné une réponse exploitable. Ne relancez pas le paiement avant d’avoir vérifié l’état de cette transaction dans le tableau de bord marchand." };
   }
 }
 
