@@ -14,9 +14,9 @@ export async function getRetailRevenueForecast(user: AuthenticatedUser): Promise
   const canReadOwn = hasPermission(user.permissions, "sales:read:own");
   if (!canReadAll && !canReadOwn) return buildRevenueForecast([]);
 
-  // Lomé is UTC+00:00: use complete local business days, including today.
+  // Lomé is UTC+00:00: exclude the unfinished current day from the 30-day history.
   const now = new Date();
-  const endExclusive = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const endExclusive = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const start = new Date(endExclusive.getTime() - 30 * 24 * 60 * 60 * 1000);
   const cashierId = canReadAll ? null : user.id;
 
@@ -40,7 +40,7 @@ export async function getRetailRevenueForecast(user: AuthenticatedUser): Promise
   ].join("\n");
 
   const rows = await prisma.$queryRawUnsafe<DailyRevenueRow[]>(query, start, endExclusive, cashierId);
-  const byDay = new Map(rows.map((row) => [row.day, Number(row.revenue)]));
+  const byDay = new Map<string, number>(rows.map((row): [string, number] => [row.day, Number(row.revenue)]));
   const dailyRevenue: number[] = [];
   for (let offset = 0; offset < 30; offset += 1) {
     const day = new Date(start.getTime() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
