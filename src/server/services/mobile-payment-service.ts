@@ -31,7 +31,7 @@ async function calculateMobileAmount(actor: AuthenticatedUser, input: unknown) {
   if (discount.isNegative() || discount.greaterThan(subtotal)) throw new Error("Remise supérieure au montant du panier.");
   if (discount.gt(0) && !actor.permissions.includes("discount:apply")) throw new Error("Vous n’êtes pas autorisé à appliquer une remise.");
   const amount = subtotal.minus(discount);
-  if (!amount.isInteger() || !amount.gt(0) || !amount.isSafeInteger()) throw new Error("Montant de paiement invalide.");
+  if (!amount.isInteger() || !amount.gt(0) || amount.gt(Number.MAX_SAFE_INTEGER)) throw new Error("Montant de paiement invalide.");
   return { parsed: parsed.data, amount: amount.toNumber(), method: parsed.data.payments[0].method as "TMONEY" | "FLOOZ" };
 }
 
@@ -78,7 +78,7 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
     return { intentId, status: providerStatus };
   }
   const checkout = checkoutSchema.parse(intent.checkoutPayload);
-  const sale = await checkoutSale(actor, checkout);
+  const sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
   await prisma.mobilePaymentIntent.update({
     where: { id: intent.id },
     data: { status: "PAID", completedSaleId: sale.saleId,
