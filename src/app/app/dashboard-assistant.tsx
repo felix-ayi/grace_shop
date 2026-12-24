@@ -68,7 +68,7 @@ export default function DashboardAssistant({ forecast, revenue, salesCount, stoc
               </span>
             </div>
             <div className="forecast-confidence">
-              <span>Fiabilité indicative</span>
+              <span>Couverture de l’historique</span>
               <strong>{forecast.confidence === "high" ? "Élevée" : forecast.confidence === "medium" ? "Moyenne" : "Faible"}</strong>
             </div>
             <div className="forecast-confidence-track"><span style={{ width: forecast.confidence === "high" ? "88%" : forecast.confidence === "medium" ? "62%" : "35%" }} /></div>
@@ -77,7 +77,7 @@ export default function DashboardAssistant({ forecast, revenue, salesCount, stoc
         ) : (
           <div className="intelligence-empty">
             <strong>Historique insuffisant</strong>
-            <p>Enregistrez au moins 7 jours de ventes pour obtenir une première projection. La fiabilité augmentera avec l’historique.</p>
+            <p>Enregistrez au moins 7 jours de ventes pour obtenir une première projection. La qualité de l’estimation s’améliorera avec davantage d’historique.</p>
           </div>
         )}
       </article>
