@@ -10,3 +10,16 @@ CREATE INDEX "LoyaltyEntry_customerId_createdAt_idx" ON "LoyaltyEntry"("customer
 ALTER TABLE "Sale" ADD COLUMN "customerId" UUID, ADD COLUMN "pointsAwarded" INTEGER NOT NULL DEFAULT 0, ADD COLUMN "pointsReversed" INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE "Sale" ADD CONSTRAINT "Sale_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 CREATE INDEX "Sale_customerId_createdAt_idx" ON "Sale"("customerId","createdAt" DESC);
+
+INSERT INTO "Permission" ("id","key","description","createdAt") VALUES
+  (gen_random_uuid(),'customers:read','Consulter les fiches clients et les points fidélité.',CURRENT_TIMESTAMP),
+  (gen_random_uuid(),'customers:manage','Créer et modifier les fiches clients.',CURRENT_TIMESTAMP)
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "RolePermission" ("roleId","permissionId")
+SELECT r."id", p."id" FROM "Role" r CROSS JOIN "Permission" p
+WHERE p."key"='customers:read' AND r."key" IN ('ADMINISTRATOR','MANAGER','EMPLOYEE')
+ON CONFLICT ("roleId","permissionId") DO NOTHING;
+INSERT INTO "RolePermission" ("roleId","permissionId")
+SELECT r."id", p."id" FROM "Role" r CROSS JOIN "Permission" p
+WHERE p."key"='customers:manage' AND r."key" IN ('ADMINISTRATOR','MANAGER')
+ON CONFLICT ("roleId","permissionId") DO NOTHING;
