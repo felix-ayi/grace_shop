@@ -149,11 +149,13 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
       where: { id: refund.saleId },
       data: { refundedAmount, status: refundedAmount.gte(refund.sale.total) ? "REFUNDED" : "PARTIALLY_REFUNDED" },
     });
-    if (refund.sale.customerId && refund.sale.pointsAwarded > 0) {
-      const targetReversed = new Decimal(refund.sale.pointsAwarded).mul(refundedAmount).div(refund.sale.total).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber();
+    if (refund.sale.customerId) {
+      const targetReversed = refund.sale.pointsAwarded > 0
+        ? new Decimal(refund.sale.pointsAwarded).mul(refundedAmount).div(refund.sale.total).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber()
+        : refund.sale.pointsReversed;
       const pointsToReverse = Math.max(0, targetReversed - refund.sale.pointsReversed);
+      await tx.customer.update({ where: { id: refund.sale.customerId }, data: { totalSpent: { decrement: refund.amount }, ...(pointsToReverse > 0 ? { pointsBalance: { decrement: pointsToReverse } } : {}) } });
       if (pointsToReverse > 0) {
-        await tx.customer.update({ where: { id: refund.sale.customerId }, data: { pointsBalance: { decrement: pointsToReverse }, totalSpent: { decrement: refund.amount } } });
         await tx.loyaltyEntry.create({ data: { customerId: refund.sale.customerId, refundId: refund.id, type: "REFUND_REVERSAL", points: -pointsToReverse, description: "Retrait des points après remboursement" } });
         await tx.sale.update({ where: { id: refund.saleId }, data: { pointsReversed: targetReversed } });
       }
