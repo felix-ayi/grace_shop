@@ -405,6 +405,7 @@ model Sale {
   @@index([createdAt(sort: Desc)])
   @@index([cashierId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
+  @@index([customerId, createdAt(sort: Desc)])
 }
 
 model SaleItem {
