@@ -16,7 +16,7 @@ export const checkoutSchema = z.object({
   discountAmount: amount.default("0"),
   note: z.string().trim().max(500).optional(),
   payments: z.array(z.object({
-    method: z.enum(["CASH", "TMONEY", "FLOOZ"]),
+    method: z.literal("CASH"),
     amount,
     cashReceived: amount.optional(),
   })).min(1, "Ajoutez un paiement.").max(3),
