@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   Archive,
-  Barcode,
   Boxes,
   CircleAlert,
   Grid2X2,
@@ -255,7 +254,6 @@ async function archiveProduct(product: CatalogProduct): Promise<void> {
     body: JSON.stringify({
       name: product.name,
       reference: product.reference,
-      barcode: product.barcode,
       description: product.description ?? "",
       imageUrl: product.imageUrl ?? "",
       purchasePrice: product.purchasePrice,
@@ -395,7 +393,6 @@ function ProductDialog({
     const payload = {
       name: String(form.get("name") ?? ""),
       reference: String(form.get("reference") ?? ""),
-      barcode: String(form.get("barcode") ?? ""),
       description: String(form.get("description") ?? ""),
       imageUrl: String(form.get("imageUrl") ?? ""),
       purchasePrice: String(form.get("purchasePrice") ?? "0"),
@@ -444,10 +441,6 @@ function ProductDialog({
           <label>
             Référence
             <input name="reference" defaultValue={product?.reference ?? ""} required maxLength={80} />
-          </label>
-          <label>
-            Code-barres
-            <input name="barcode" defaultValue={product?.barcode ?? ""} maxLength={80} />
           </label>
           <label>
             Catégorie
