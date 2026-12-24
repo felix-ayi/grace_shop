@@ -19,6 +19,7 @@ import {
 import Decimal from "decimal.js";
 import DashboardCharts, { MiniSparkline } from "./dashboard-charts";
 import DashboardPeriodFilter from "./dashboard-period-filter";
+import DashboardAssistant from "./dashboard-assistant";
 import { formatQuantity, formatXof } from "@/lib/format";
 import { requirePagePermission } from "@/server/auth/dal";
 import { SYSTEM_ROLES } from "@/server/auth/permission-catalog";
@@ -32,6 +33,7 @@ import {
   formatDashboardDate,
   getDashboardData,
 } from "@/server/services/dashboard-service";
+import { getRetailRevenueForecast } from "@/server/services/retail-intelligence-service";
 
 type AppHomeProps = {
   searchParams: Promise<DashboardSearchParams>;
@@ -79,7 +81,10 @@ async function DashboardContent({ searchParams }: AppHomeProps) {
   const user = await requirePagePermission("dashboard:read");
   const params = await searchParams;
   const { range, invalidFilter } = resolveDashboardRange(params);
-  const data = await getDashboardData(user, range);
+  const [data, forecast] = await Promise.all([
+    getDashboardData(user, range),
+    getRetailRevenueForecast(user),
+  ]);
   const roleLabel =
     SYSTEM_ROLES.find(({ key }) => key === user.roleKey)?.label ?? "Compte";
   const selectedPeriod =
@@ -212,6 +217,15 @@ async function DashboardContent({ searchParams }: AppHomeProps) {
           />
         ) : null}
       </section>
+
+      <DashboardAssistant
+        forecast={forecast}
+        revenue={formatXof(new Decimal(data.revenue.value))}
+        salesCount={data.salesCount.value}
+        canViewStock={data.canViewStock}
+        stockAlerts={data.stockAlerts}
+        topProducts={data.topProducts}
+      />
 
       <DashboardCharts
         trend={data.trend}
