@@ -129,7 +129,7 @@ Les permissions sont vérifiées côté serveur pour chaque page et route API. L
 
 ## Données et règles métier
 
-- Montants XOF : `Decimal(14,0)`.\n- Fidélité : 1 point par tranche complète de 1 000 FCFA dépensés ; les points sont crédités après encaissement et repris au prorata des remboursements validés. Le client est facultatif à la caisse.
+- Montants XOF : `Decimal(14,0)`.\n- Fidélité : 1 point par tranche complète de 1 000 FCFA dépensés ; les points sont crédités après encaissement et repris au prorata des remboursements validés. Le client est facultatif à la caisse. La conversion des points en remises ou cadeaux n’est pas encore activée.
 - Quantités : `Decimal(14,3)`.
 - Les lignes de vente conservent le nom, la référence, le prix et le coût au moment de la vente.
 - Les paiements mixtes sont plusieurs lignes de paiement.
