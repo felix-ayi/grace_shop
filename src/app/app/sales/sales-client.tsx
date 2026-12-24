@@ -15,14 +15,16 @@ type Sale = {
   items: { name: string; quantity: string; total: string }[];
 };
 type CartLine = { product: Product; quantity: string };
+type Customer = { id: string; fullName: string; phone: string; pointsBalance: number };
 type PaymentLine = { method: "CASH" | "TMONEY" | "FLOOZ"; amount: string; cashReceived: string };
-type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean };
+type Props = { products: Product[]; sales: Sale[]; cashOpen: boolean; canDiscount: boolean; customers: Customer[] };
 
 const methodLabels: Record<string, string> = { CASH: "Espèces", TMONEY: "TMoney", FLOOZ: "Flooz" };
 const unitLabels: Record<string, string> = { PIECE: "pièce", BOTTLE: "bouteille", CAN: "canette", CARTON: "carton", PACK: "pack", METER: "mètre", ROLL: "rouleau", LOT: "lot" };
 
-export default function SalesClient({ products, sales, cashOpen, canDiscount }: Props) {
+export default function SalesClient({ products, sales, cashOpen, canDiscount, customers }: Props) {
   const [query, setQuery] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState("0");
   const [payments, setPayments] = useState<PaymentLine[]>([{ method: "CASH", amount: "0", cashReceived: "0" }]);
@@ -75,7 +77,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
       if (result.status === "PAID") {
         setMobileStatus("PAID");
         setCompleted({ saleId: result.saleId, receiptNumber: result.receiptNumber ?? null, total: result.total });
-        setCart([]); setDiscount("0"); setNote(""); setMobileIntentId(null); window.sessionStorage.removeItem("smart-boutique-mobile-payment-intent");
+        setCart([]); setDiscount("0"); setNote(""); setCustomerId(""); setMobileIntentId(null); window.sessionStorage.removeItem("smart-boutique-mobile-payment-intent");
         setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
         return;
       }
@@ -100,6 +102,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
     try {
       const checkout = {
         idempotencyKey: crypto.randomUUID(),
+        customerId: customerId || null,
         items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
         discountAmount: discount || "0", note,
         payments: payments.map((line) => ({
@@ -130,7 +133,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "La vente n’a pas pu être enregistrée.");
-        setCompleted(result); setCart([]); setDiscount("0"); setNote("");
+        setCompleted(result); setCart([]); setDiscount("0"); setNote(""); setCustomerId("");
         setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
       }
     } catch (e) {
@@ -162,6 +165,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
         </section>
         <form className="sales-cart stock-table-panel" onSubmit={submit}>
           <div className="sales-panel-title"><div><p className="eyebrow">Encaissement</p><h2>Panier</h2></div><span>{cart.length} ligne(s)</span></div>
+          <label className="sales-note"><span>Client (facultatif)</span><select value={customerId} onChange={(e) => setCustomerId(e.target.value)}><option value="">Vente sans compte fidélité</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.fullName} · {customer.phone} · {customer.pointsBalance} pts</option>)}</select><small>1 point par tranche de 1 000 FCFA. Les points sont crédités après validation du paiement.</small><a href="/app/customers">Enregistrer un nouveau client</a></label>
           <div className="sales-cart-lines">
             {cart.map((line) => <div className="sales-cart-line" key={line.product.id}>
               <div className="sales-cart-line-name"><strong>{line.product.name}</strong><small>{formatXof(line.product.salePrice)} / {unitLabels[line.product.unit] ?? line.product.unit.toLowerCase()}</small></div>
