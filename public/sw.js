@@ -34,7 +34,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cached = await caches.match(OFFLINE_URL);
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(OFFLINE_URL);
         return cached || Response.error();
       }),
     );
@@ -45,12 +46,12 @@ self.addEventListener("fetch", (event) => {
   const isPublicImage = url.pathname.startsWith("/images/") || url.pathname === "/icon.svg";
   if (isBuildAsset || isPublicImage) {
     event.respondWith(
-      caches.match(request).then(async (cached) => {
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
         if (cached) return cached;
         const response = await fetch(request);
         if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          await cache.put(request, response.clone());
         }
         return response;
       }),
