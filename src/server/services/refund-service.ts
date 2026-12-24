@@ -153,7 +153,7 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
       const targetReversed = new Decimal(refund.sale.pointsAwarded).mul(refundedAmount).div(refund.sale.total).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber();
       const pointsToReverse = Math.max(0, targetReversed - refund.sale.pointsReversed);
       if (pointsToReverse > 0) {
-        await tx.customer.update({ where: { id: refund.sale.customerId }, data: { pointsBalance: { decrement: pointsToReverse } } });
+        await tx.customer.update({ where: { id: refund.sale.customerId }, data: { pointsBalance: { decrement: pointsToReverse }, totalSpent: { decrement: refund.amount } } });
         await tx.loyaltyEntry.create({ data: { customerId: refund.sale.customerId, refundId: refund.id, type: "REFUND_REVERSAL", points: -pointsToReverse, description: "Retrait des points après remboursement" } });
         await tx.sale.update({ where: { id: refund.saleId }, data: { pointsReversed: targetReversed } });
       }
