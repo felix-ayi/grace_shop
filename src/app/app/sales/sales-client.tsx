@@ -41,7 +41,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
   const [error, setError] = useState("");
   const [completed, setCompleted] = useState<{ saleId: string; receiptNumber: string | null; total: string } | null>(null);
   const [offlineDrafts, setOfflineDrafts] = useState<OfflineSaleDraft[]>([]);
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
   const [syncing, setSyncing] = useState(false);
   const [offlineMessage, setOfflineMessage] = useState("");
   const syncingRef = useRef(false);
@@ -113,7 +113,6 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
       setOnline(navigator.onLine);
       if (navigator.onLine) void syncPendingSales();
     };
-    setOnline(navigator.onLine);
     void refreshOfflineDrafts();
     if (navigator.onLine) void syncPendingSales();
     window.addEventListener("online", updateConnection);
