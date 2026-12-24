@@ -88,6 +88,13 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: providerStatus } });
     return { intentId, status: providerStatus };
   }
+  if (providerResult.amount !== undefined && providerResult.amount !== null) {
+    const confirmedAmount = new Decimal(String(providerResult.amount));
+    if (!confirmedAmount.isFinite() || !confirmedAmount.eq(intent.amount)) {
+      await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
+      return { intentId, status: "REVIEW_REQUIRED" as const, message: "Le montant confirmé par le prestataire ne correspond pas au montant attendu. Rapprochement manuel obligatoire." };
+    }
+  }
   const checkout = checkoutSchema.parse(intent.checkoutPayload);
   let sale;
   try {
