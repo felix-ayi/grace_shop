@@ -32,7 +32,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
   const [completed, setCompleted] = useState<{ saleId: string; receiptNumber: string | null; total: string } | null>(null);
   const [mobilePhone, setMobilePhone] = useState("");
   const [mobileIntentId, setMobileIntentId] = useState<string | null>(null);
-  const [mobileStatus, setMobileStatus] = useState<"PENDING" | "PAID" | "FAILED" | "EXPIRED" | null>(null);
+  const [mobileStatus, setMobileStatus] = useState<"PENDING" | "PAID" | "FAILED" | "EXPIRED" | "REVIEW_REQUIRED" | null>(null);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr");
@@ -73,6 +73,10 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
         setCart([]); setDiscount("0"); setNote(""); setMobileIntentId(null);
         setPayments([{ method: "CASH", amount: "0", cashReceived: "0" }]);
         return;
+      }
+      if (result.status === "REVIEW_REQUIRED") {
+        setMobileStatus("REVIEW_REQUIRED");
+        throw new Error("Paiement confirmé par l’opérateur, mais vente non finalisée. Un responsable doit rapprocher cette transaction avant la remise des articles.");
       }
       if (result.status === "FAILED" || result.status === "EXPIRED") {
         setMobileStatus(result.status);
