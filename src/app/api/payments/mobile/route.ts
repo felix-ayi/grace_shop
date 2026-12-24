@@ -10,7 +10,8 @@ export async function POST(request: Request) {
     return NextResponse.json(await startMobilePayment(actor, await request.json()), { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Impossible de démarrer le paiement mobile.";
-    const status = /session requise/i.test(message) ? 401 : /permission refusée/i.test(message) ? 403 : 400;
+    const errorName = typeof error === "object" && error !== null && "name" in error ? String(error.name) : "";
+    const status = errorName === "AuthenticationRequiredError" ? 401 : errorName === "AuthorizationDeniedError" ? 403 : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }
