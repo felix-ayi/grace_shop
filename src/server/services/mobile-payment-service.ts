@@ -4,7 +4,7 @@ import Decimal from "decimal.js";
 import type { AuthenticatedUser } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 import { checkoutSchema } from "@/lib/sale-validation";
-import { mapPayGatePaymentStatus, type PayGatePaymentStatus } from "@/lib/mobile-payment";
+import { mapPayGatePaymentStatus, mobilePaymentStartSchema, type PayGatePaymentStatus } from "@/lib/mobile-payment";
 import { getPayGatePaymentStatus, initiatePayGatePayment } from "@/server/payments/paygate-client";
 import { checkoutSale } from "@/server/services/sales-service";
 
@@ -29,19 +29,29 @@ async function calculateMobileAmount(actor: AuthenticatedUser, input: unknown) {
   }
   const discount = new Decimal(parsed.data.discountAmount);
   if (discount.isNegative() || discount.greaterThan(subtotal)) throw new Error("Remise supérieure au montant du panier.");
-  if (discount.gt(0) && !actor.permissions.includes("discount:apply")) throw new Error("Vous n’êtes pas autorisé à appliquer une remise.");
+  if (discount.gt(0)) {
+    if (!actor.permissions.includes("discount:apply")) throw new Error("Vous n’êtes pas autorisé à appliquer une remise.");
+    const settings = await prisma.shopSettings.findUnique({ where: { id: "singleton" } });
+    if (!settings) throw new Error("Les paramètres de la boutique ne sont pas initialisés.");
+    const limit = actor.roleKey === "ADMINISTRATOR" ? new Decimal(100)
+      : actor.roleKey === "MANAGER" ? new Decimal(settings.managerDiscountLimitPercent)
+      : actor.roleKey === "EMPLOYEE" && settings.allowEmployeeDiscounts ? new Decimal(settings.employeeDiscountLimitPercent) : new Decimal(0);
+    if (discount.gt(subtotal.mul(limit).div(100).toDecimalPlaces(0, Decimal.ROUND_FLOOR))) throw new Error("La remise dépasse la limite autorisée pour votre rôle.");
+  }
+  const now = new Date();
+  const businessDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (await prisma.dailyClosing.findUnique({ where: { businessDate }, select: { id: true } })) throw new Error("La journée est clôturée. Aucune nouvelle vente n’est autorisée.");
+  if (!await prisma.cashSession.findFirst({ where: { openedById: actor.id, status: "OPEN" }, select: { id: true } })) throw new Error("Ouvrez une session de caisse avant de demander un paiement mobile.");
   const amount = subtotal.minus(discount);
   if (!amount.isInteger() || !amount.gt(0) || amount.gt(Number.MAX_SAFE_INTEGER)) throw new Error("Montant de paiement invalide.");
   return { parsed: parsed.data, amount: amount.toNumber(), method: parsed.data.payments[0].method as "TMONEY" | "FLOOZ" };
 }
 
 export async function startMobilePayment(actor: AuthenticatedUser, input: unknown) {
-  if (!input || typeof input !== "object" || !("checkout" in input) || !("phoneNumber" in input) || typeof input.phoneNumber !== "string") {
-    throw new Error("Informations de paiement invalides.");
-  }
-  const phoneNumber = normalizePhone(input.phoneNumber);
-  if (!/^[0-9]{8,10}$/.test(phoneNumber)) throw new Error("Numéro de téléphone togolais invalide.");
-  const { parsed, amount, method } = await calculateMobileAmount(actor, input.checkout);
+  const request = mobilePaymentStartSchema.safeParse(input);
+  if (!request.success) throw new Error(request.error.issues[0]?.message ?? "Informations de paiement invalides.");
+  const phoneNumber = normalizePhone(request.data.phoneNumber);
+  const { parsed, amount, method } = await calculateMobileAmount(actor, request.data.checkout);
   const identifier = "SB-" + randomUUID();
   const checkoutPayload = { ...parsed, payments: [{ method, amount: String(amount) }] };
   const intent = await prisma.mobilePaymentIntent.create({
@@ -65,6 +75,7 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
   if (!intent) throw new Error("Demande de paiement introuvable.");
   if (intent.status === "PAID") return { intentId, status: "PAID" as const, saleId: intent.completedSaleId };
   if (intent.status === "FAILED" || intent.status === "EXPIRED") return { intentId, status: intent.status as PayGatePaymentStatus };
+  if (intent.status === "REVIEW_REQUIRED") return { intentId, status: "REVIEW_REQUIRED" as const };
   if (!intent.txReference) throw new Error("La référence du paiement n’est pas encore disponible.");
   if (intent.expiresAt <= new Date()) {
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "EXPIRED" } });
@@ -78,7 +89,13 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
     return { intentId, status: providerStatus };
   }
   const checkout = checkoutSchema.parse(intent.checkoutPayload);
-  const sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
+  let sale;
+  try {
+    sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
+  } catch (error) {
+    await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
+    throw new Error("Le paiement a été confirmé, mais la vente n’a pas pu être finalisée automatiquement. Faites vérifier cette transaction par un responsable avant de remettre les articles.");
+  }
   await prisma.mobilePaymentIntent.update({
     where: { id: intent.id },
     data: { status: "PAID", completedSaleId: sale.saleId,
