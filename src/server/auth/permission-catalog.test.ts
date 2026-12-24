@@ -20,6 +20,8 @@ describe("permissions par défaut", () => {
     const employee = DEFAULT_ROLE_PERMISSIONS.EMPLOYEE;
 
     expect(hasPermission(employee, "sales:create")).toBe(true);
+    expect(hasPermission(employee, "customers:read")).toBe(true);
+    expect(hasPermission(employee, "customers:manage")).toBe(false);
     expect(hasPermission(employee, "sales:refund:request")).toBe(true);
     expect(hasPermission(employee, "sales:refund:process")).toBe(false);
     expect(hasPermission(employee, "reports:read:own")).toBe(true);
