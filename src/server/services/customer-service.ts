@@ -1,0 +1,6 @@
+import "server-only";
+import { z } from "zod";
+import { prisma } from "@/server/db";
+const schema=z.object({fullName:z.string().trim().min(2).max(160),phone:z.string().trim().min(8).max(32).regex(/^[+0-9 ()-]+$/),email:z.union([z.string().trim().email().max(160),z.literal("")]).optional(),notes:z.string().trim().max(500).optional()});
+export async function listCustomers(limit=100){const rows=await prisma.customer.findMany({take:limit,orderBy:{fullName:"asc"},select:{id:true,fullName:true,phone:true,email:true,pointsBalance:true,totalSpent:true,createdAt:true}});return rows.map(r=>({...r,totalSpent:r.totalSpent.toString()}));}
+export async function createCustomer(input:unknown){const p=schema.safeParse(input);if(!p.success)throw new Error(p.error.issues[0]?.message??"Fiche client invalide.");const phone=p.data.phone.replace(/[\\s()-]/g,"");if(!/^\\+?[0-9]{8,15}$/.test(phone))throw new Error("Saisissez un numéro de téléphone valide.");try{return await prisma.customer.create({data:{fullName:p.data.fullName,phone,email:p.data.email||null,notes:p.data.notes||null},select:{id:true,fullName:true,phone:true,pointsBalance:true}});}catch(e){if(typeof e==="object"&&e!==null&&"code"in e&&e.code==="P2002")throw new Error("Ce numéro de téléphone est déjà associé à un client.");throw e;}}
