@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { Search, ShoppingCart, Trash2 } from "lucide-react";
 import Decimal from "decimal.js";
 import { formatQuantity, formatXof } from "@/lib/format";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/lib/offline-sales";
 
 type Product = {
-  id: string; name: string; reference: string; barcode: string | null;
+  id: string; name: string; reference: string;
   salePrice: string; quantityOnHand: string; unit: string; category: string;
 };
 type Sale = {
@@ -48,7 +48,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr");
-    return products.filter((p) => !needle || [p.name, p.reference, p.barcode ?? "", p.category].some((v) => v.toLocaleLowerCase("fr").includes(needle)));
+    return products.filter((p) => !needle || [p.name, p.reference, p.category].some((v) => v.toLocaleLowerCase("fr").includes(needle)));
   }, [products, query]);
 
   const subtotal = cart.reduce((sum, line) => sum.plus(new Decimal(line.product.salePrice).mul((line.quantity || "0").replace(",", ".")).toDecimalPlaces(0, Decimal.ROUND_HALF_UP)), new Decimal(0));
