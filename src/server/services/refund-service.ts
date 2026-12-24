@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { AuthenticatedUser } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 import { refundProcessSchema, refundRequestSchema } from "@/lib/refund-validation";
+import { calculateCumulativePointsReversal } from "@/lib/loyalty";
 
 async function serializable<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
   for (let attempt = 0; ; attempt += 1) {
@@ -150,10 +151,8 @@ export async function processRefund(actor: AuthenticatedUser, input: unknown) {
       data: { refundedAmount, status: refundedAmount.gte(refund.sale.total) ? "REFUNDED" : "PARTIALLY_REFUNDED" },
     });
     if (refund.sale.customerId) {
-      const targetReversed = refund.sale.pointsAwarded > 0
-        ? new Decimal(refund.sale.pointsAwarded).mul(refundedAmount).div(refund.sale.total).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber()
-        : refund.sale.pointsReversed;
-      const pointsToReverse = Math.max(0, targetReversed - refund.sale.pointsReversed);
+      const pointsToReverse = calculateCumulativePointsReversal(refund.sale.pointsAwarded, refundedAmount.toNumber(), refund.sale.total.toNumber(), refund.sale.pointsReversed);
+      const targetReversed = refund.sale.pointsReversed + pointsToReverse;
       await tx.customer.update({ where: { id: refund.sale.customerId }, data: { totalSpent: { decrement: refund.amount }, ...(pointsToReverse > 0 ? { pointsBalance: { decrement: pointsToReverse } } : {}) } });
       if (pointsToReverse > 0) {
         await tx.loyaltyEntry.create({ data: { customerId: refund.sale.customerId, refundId: refund.id, type: "REFUND_REVERSAL", points: -pointsToReverse, description: "Retrait des points après remboursement" } });
