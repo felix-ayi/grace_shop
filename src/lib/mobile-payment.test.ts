@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPayGateRegistrationAccepted, mapPayGatePaymentStatus, payGateNetwork } from "./mobile-payment";
+import { isPayGateRegistrationAccepted, mapPayGatePaymentStatus, mobilePaymentStartSchema, payGateNetwork } from "./mobile-payment";
 
 describe("PayGate mobile payment mapping", () => {
   it("maps payment status codes separately from registration status", () => {
@@ -15,6 +15,11 @@ describe("PayGate mobile payment mapping", () => {
   it("uses the exact network identifiers required by the API", () => {
     expect(payGateNetwork("TMONEY")).toBe("TMONEY");
     expect(payGateNetwork("FLOOZ")).toBe("FLOOZ");
+  });
+  it("validates Togolese phone numbers and trims whitespace", () => {
+    expect(mobilePaymentStartSchema.safeParse({ checkout: {}, phoneNumber: " 90123456 " }).success).toBe(true);
+    expect(mobilePaymentStartSchema.safeParse({ checkout: {}, phoneNumber: "+22890123456" }).success).toBe(true);
+    expect(mobilePaymentStartSchema.safeParse({ checkout: {}, phoneNumber: "123" }).success).toBe(false);
   });
   it("rejects unknown provider statuses", () => {
     expect(() => mapPayGatePaymentStatus(99)).toThrow("Statut de paiement PayGate inconnu.");
