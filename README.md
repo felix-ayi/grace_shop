@@ -19,14 +19,14 @@ Application web de gestion commerciale destinée à une seule boutique physique 
 | Catalogue | Produits, catégories, recherche, archivage, historique des prix |
 | Stock | Entrées sans fournisseur, coût moyen pondéré, ajustements, pertes, produits endommagés et alertes |
 | Inventaire | Comptage physique groupé, comparaison théorique/réel, écarts tracés et corrections atomiques |
-| Caisse / ventes | Panier, validation transactionnelle, contrôle du stock, paiements espèces/TMoney/Flooz et paiements mixtes |
+| Caisse / ventes | Panier, validation transactionnelle, contrôle du stock, paiements espèces/TMoney/Flooz et paiements mixtes ; rattachement facultatif d’un client |
 | Reçus | Numérotation séquentielle, reçu consultable, impression thermique et impression vers PDF depuis le navigateur |
 | Retours | Demande de remboursement, approbation par responsable, moyen de remboursement enregistré et remise en stock |
 | Dépenses | Catégories, libellé, date, montant et moyen de paiement |
 | Caisse journalière | Ouverture/fermeture de session, fond initial, espèces théoriques et comptage |
 | Clôture journalière | Consolidation des ventes, paiements, dépenses et remboursements ; écart et correction motivée verrouillée |
 | Rapports | Périodes, chiffre d’affaires, remboursements, dépenses, moyens de paiement, meilleurs produits, export CSV compatible Excel et impression PDF |
-| Équipe | Création de comptes, rôles, activation/désactivation, réinitialisation des mots de passe et révocation des sessions |
+| Clients & fidélité | Fiches clients, recherche par nom/téléphone, cumul des achats, points fidélité et annulation proportionnelle des points lors des remboursements |\n| Équipe | Création de comptes, rôles, activation/désactivation, réinitialisation des mots de passe et révocation des sessions |
 | Paramètres | Coordonnées boutique, pied de reçu et plafonds de remises |
 | Notifications | Centre personnel, lecture et alertes de stock |
 | Audit | Historique des opérations sensibles |
@@ -129,7 +129,7 @@ Les permissions sont vérifiées côté serveur pour chaque page et route API. L
 
 ## Données et règles métier
 
-- Montants XOF : `Decimal(14,0)`.
+- Montants XOF : `Decimal(14,0)`.\n- Fidélité : 1 point par tranche complète de 1 000 FCFA dépensés ; les points sont crédités après encaissement et repris au prorata des remboursements validés. Le client est facultatif à la caisse.
 - Quantités : `Decimal(14,3)`.
 - Les lignes de vente conservent le nom, la référence, le prix et le coût au moment de la vente.
 - Les paiements mixtes sont plusieurs lignes de paiement.
