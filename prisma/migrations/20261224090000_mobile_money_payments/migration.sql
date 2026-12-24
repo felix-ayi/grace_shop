@@ -1,4 +1,4 @@
-CREATE TYPE "MobilePaymentStatus" AS ENUM ('PENDING', 'PAID', 'FAILED', 'EXPIRED');
+CREATE TYPE "MobilePaymentStatus" AS ENUM ('PENDING', 'PAID', 'FAILED', 'EXPIRED', 'REVIEW_REQUIRED');
 
 CREATE TABLE "MobilePaymentIntent" (
   "id" UUID NOT NULL,
