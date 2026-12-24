@@ -101,10 +101,10 @@ export async function refreshMobilePayment(actor: AuthenticatedUser, intentId: s
     }
   }
   const checkout = checkoutSchema.parse(intent.checkoutPayload);
-  let sale;
+  let sale: Awaited<ReturnType<typeof checkoutSale>>;
   try {
     sale = await checkoutSale(actor, checkout, { verifiedMobilePayment: true });
-  } catch (error) {
+  } catch {
     await prisma.mobilePaymentIntent.update({ where: { id: intent.id }, data: { status: "REVIEW_REQUIRED" } });
     return { intentId, status: "REVIEW_REQUIRED" as const, message: "Paiement confirmé, mais vente non finalisée. Un responsable doit rapprocher cette transaction avant la remise des articles." };
   }
