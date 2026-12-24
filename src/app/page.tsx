@@ -100,7 +100,7 @@ export default function Home() {
 
       <footer className="landing-footer">
         <Link className="landing-brand" href="/"><span className="landing-brand-mark">LG</span><span className="landing-brand-copy"><strong>LA GRÂCE SHOP</strong><small>SMART BOUTIQUE</small></span></Link>
-        <p>© {new Date().getFullYear()} LA GRÂCE SHOP · Lomé, Togo</p>
+        <p>© 2026 LA GRÂCE SHOP · Lomé, Togo</p>
         <a className="landing-whatsapp" href="https://wa.me/22890742981" target="_blank" rel="noreferrer"><MessageCircle size={17} /> +228 90 74 29 81</a>
       </footer>
     </main>
