@@ -222,6 +222,7 @@ async function DashboardContent({ searchParams }: AppHomeProps) {
         forecast={forecast}
         revenue={formatXof(new Decimal(data.revenue.value))}
         salesCount={data.salesCount.value}
+        canViewStock={data.canViewStock}
         stockAlerts={data.stockAlerts}
         topProducts={data.topProducts}
       />
