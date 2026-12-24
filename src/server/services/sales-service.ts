@@ -137,6 +137,7 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown, opt
     const sale = await tx.sale.create({
       data: {
         cashierId: actor.id,
+        customerId: parsed.data.customerId || null,
         cashSessionId: session?.id ?? null,
         idempotencyKey: parsed.data.idempotencyKey,
         subtotal,
@@ -215,6 +216,16 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown, opt
       });
     }
 
+    let pointsAwarded = 0;
+    if (parsed.data.customerId) {
+      const customer = await tx.customer.findUnique({ where: { id: parsed.data.customerId } });
+      if (!customer) throw new Error("Client introuvable. Actualisez la liste des clients.");
+      pointsAwarded = total.div(1000).toDecimalPlaces(0, Decimal.ROUND_FLOOR).toNumber();
+      await tx.customer.update({ where: { id: customer.id }, data: { pointsBalance: { increment: pointsAwarded }, totalSpent: { increment: total } } });
+      if (pointsAwarded > 0) await tx.loyaltyEntry.create({ data: { customerId: customer.id, saleId: sale.id, type: "EARN", points: pointsAwarded, description: "Achat — 1 point par tranche de 1 000 FCFA" } });
+      await tx.sale.update({ where: { id: sale.id }, data: { pointsAwarded } });
+    }
+
     const receipt = await tx.receipt.create({
       data: {
         saleId: sale.id,
@@ -234,7 +245,7 @@ export async function checkoutSale(actor: AuthenticatedUser, input: unknown, opt
         afterState: { total: total.toString(), itemCount: products.length, receiptNumber: receipt.number.toString() },
       },
     });
-    return { saleId: sale.id, receiptNumber: receipt.number.toString(), total: total.toString(), duplicate: false };
+    return { saleId: sale.id, receiptNumber: receipt.number.toString(), total: total.toString(), pointsAwarded, duplicate: false };
     });
   } catch (error) {
     const isUniqueConflict = typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
