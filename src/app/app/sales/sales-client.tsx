@@ -76,7 +76,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
       }
       if (result.status === "REVIEW_REQUIRED") {
         setMobileStatus("REVIEW_REQUIRED");
-        throw new Error("Paiement confirmé par l’opérateur, mais vente non finalisée. Un responsable doit rapprocher cette transaction avant la remise des articles.");
+        throw new Error(result.message || "Paiement confirmé, vente à rapprocher par un responsable.");
       }
       if (result.status === "FAILED" || result.status === "EXPIRED") {
         setMobileStatus(result.status);
@@ -178,7 +178,7 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount }: 
             {mobileIntentId && mobileStatus === "PENDING" ? <button type="button" className="catalog-secondary-button" disabled={busy} onClick={() => { setBusy(true); void pollMobilePayment(mobileIntentId).catch((e) => setError(e instanceof Error ? e.message : "Vérification impossible.")).finally(() => setBusy(false)); }}>Vérifier le paiement</button> : null}
           </div>
           {error ? <p className="sales-error" role="alert">{error}</p> : null}
-          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Traitement…" : payments.length === 1 && payments[0].method !== "CASH" ? "Envoyer la demande de paiement" : "Valider et encaisser"}</button>
+          <button className="catalog-primary-button sales-submit" type="submit" disabled={busy || (mobileIntentId !== null && mobileStatus === "PENDING") || !cashOpen || cart.length === 0 || !total.gt(0)}>{busy ? "Traitement…" : payments.length === 1 && payments[0].method !== "CASH" ? "Envoyer la demande de paiement" : "Valider et encaisser"}</button>
           <p className="sales-security-note">La vente et la sortie de stock sont enregistrées dans une même transaction.</p>
         </form>
       </div>
