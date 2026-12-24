@@ -224,7 +224,10 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
           {draft.error ? <small className="sales-offline-error">{draft.error}</small> : null}</div>
           <div className="sales-offline-draft-actions">
             <span className={draft.status === "blocked" ? "sales-offline-state sales-offline-state-blocked" : "sales-offline-state"}>{draft.status === "blocked" ? "À vérifier" : "En attente"}</span>
-            {draft.status === "blocked" ? <button type="button" className="catalog-secondary-button" onClick={async () => { await removeOfflineSale(draft.id); await refreshOfflineDrafts(); }}>Supprimer</button> : null}
+            {draft.status === "blocked" ? <>
+              <button type="button" className="catalog-secondary-button" disabled={!navigator.onLine || syncing} onClick={async () => { await updateOfflineSale(draft.id, { status: "pending", error: undefined }); await refreshOfflineDrafts(); await syncPendingSales(); }}>Retenter</button>
+              <button type="button" className="catalog-secondary-button" onClick={async () => { await removeOfflineSale(draft.id); await refreshOfflineDrafts(); }}>Supprimer</button>
+            </> : null}
           </div>
         </div>)}
         <div className="sales-offline-actions">

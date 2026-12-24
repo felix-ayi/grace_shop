@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-boutique-shell-v2";
+const CACHE_NAME = "smart-boutique-shell-v3";
 const CACHE_PREFIX = "smart-boutique-";
 const LEGACY_CACHE = "grace-shop-public-v1";
 const OFFLINE_URL = "/offline";
@@ -41,7 +41,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || ["style", "script", "font", "image"].includes(request.destination)) {
+  const isBuildAsset = url.pathname.startsWith("/_next/static/");
+  const isPublicImage = url.pathname.startsWith("/images/") || url.pathname === "/icon.svg";
+  if (isBuildAsset || isPublicImage) {
     event.respondWith(
       caches.match(request).then(async (cached) => {
         if (cached) return cached;

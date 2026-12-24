@@ -2702,3 +2702,5 @@ a:active {
 @media(max-width:640px){.sales-offline-panel,.sales-offline-draft{align-items:flex-start}.sales-offline-panel,.sales-offline-draft{flex-direction:column}.sales-offline-actions,.sales-offline-actions button{width:100%}}
 
 .sales-offline-draft-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.sales-offline-draft-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
