@@ -113,11 +113,15 @@ export default function SalesClient({ products, sales, cashOpen, canDiscount, us
       setOnline(navigator.onLine);
       if (navigator.onLine) void syncPendingSales();
     };
-    void refreshOfflineDrafts();
-    if (navigator.onLine) void syncPendingSales();
+    // Defer initial IndexedDB reads/synchronization until after the effect commits.
+    const refreshTimer = window.setTimeout(() => {
+      void refreshOfflineDrafts();
+      if (navigator.onLine) void syncPendingSales();
+    }, 0);
     window.addEventListener("online", updateConnection);
     window.addEventListener("offline", updateConnection);
     return () => {
+      window.clearTimeout(refreshTimer);
       window.removeEventListener("online", updateConnection);
       window.removeEventListener("offline", updateConnection);
     };
