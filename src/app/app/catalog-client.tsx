@@ -118,7 +118,7 @@ export default function CatalogClient(initial: InitialData) {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Nom, référence ou code-barres"
+            placeholder="Nom ou référence"
           />
         </label>
 
@@ -315,14 +315,7 @@ function ProductCard({
             <Tags size={12} aria-hidden="true" />
             {product.category.name}
           </span>
-          {product.barcode ? (
-            <span className="catalog-reference" title={product.barcode}>
-              <Barcode size={12} aria-hidden="true" />
-              {product.barcode}
-            </span>
-          ) : (
-            <span className="catalog-reference">Réf. {product.reference}</span>
-          )}
+          <span className="catalog-reference">Réf. {product.reference}</span>
         </div>
         <h2>{product.name}</h2>
         <p className="catalog-description">
