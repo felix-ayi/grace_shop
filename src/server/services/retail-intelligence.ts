@@ -51,6 +51,7 @@ export function answerRetailQuestion(question: string, context: AssistantContext
   if (!query) return "Posez-moi une question sur vos ventes, vos prévisions, vos produits ou votre stock.";
 
   if (/stock|rupture|alerte|réappro|approvision/.test(query)) {
+    if (!context.canViewStock) return "Votre compte ne dispose pas de l’autorisation nécessaire pour consulter les niveaux de stock.";
     if (context.stockAlerts.length === 0) return "Bonne nouvelle : aucun produit n’est actuellement au seuil d’alerte parmi les articles surveillés.";
     const names = context.stockAlerts.slice(0, 5).map((item) => item.name + (item.isOutOfStock ? " (rupture)" : " (stock faible)"));
     return "J’ai repéré " + context.stockAlerts.length + " produit(s) à surveiller : " + names.join(", ") + ". Vérifiez les quantités avant les prochaines ventes et planifiez les entrées de stock nécessaires.";
