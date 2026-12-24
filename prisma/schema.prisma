@@ -49,6 +49,7 @@ enum MobilePaymentStatus {
   PAID
   FAILED
   EXPIRED
+  REVIEW_REQUIRED
 }
 
 enum RefundStatus {
