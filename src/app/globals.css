@@ -2256,3 +2256,42 @@ button:focus-visible {
 @media(max-width:900px){.landing-hero{gap:30px;min-height:540px}.landing-hero-visual{min-height:390px}.landing-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-universe{gap:35px}.landing-nav{gap:18px}}
 @media(max-width:650px){.landing-header{padding:16px 18px}.landing-nav{display:none}.landing-login{padding:10px 12px;font-size:11px}.landing-hero{grid-template-columns:1fr;gap:34px;padding:45px 22px 72px}.landing-hero h1{font-size:43px}.landing-lead{font-size:13px}.landing-hero-visual{min-height:380px;margin:0 8px 0 22px;border-radius:145px 145px 22px 22px}.hero-card-top{left:-23px}.hero-card-bottom{right:-15px}.landing-feature-strip{padding:65px 20px}.landing-feature-grid{gap:10px}.landing-feature-card{min-height:190px;padding:18px 15px}.landing-feature-card h3{font-size:13px}.landing-feature-card p{font-size:10px}.landing-universe{grid-template-columns:1fr;padding:70px 22px}.landing-category-grid{grid-template-rows:145px 145px}.landing-cta{align-items:flex-start;flex-direction:column;margin:0 15px 45px;padding:35px 25px}.cta-side-mark{display:flex;align-items:center}.landing-footer{align-items:flex-start;flex-direction:column;padding:0 22px 25px;gap:12px}.landing-footer>p{margin:0}}
 @media(prefers-reduced-motion:reduce){.landing-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Animations complémentaires : défilement, profondeur et interactions */
+html:has(.landing-page){scroll-behavior:smooth}
+.landing-hero-visual{isolation:isolate;overflow:hidden}
+.landing-hero-visual::before{content:"";position:absolute;z-index:-1;inset:-4%;background:inherit;background-size:cover;animation:landing-kenburns 18s ease-in-out infinite alternate}
+.landing-hero-visual .hero-image-overlay{z-index:0}
+.hero-floating-card{z-index:1}
+.hero-image-caption{z-index:1}
+.landing-pill{animation:landing-rise .7s .05s both}
+.landing-eyebrow{animation:landing-rise .7s .12s both}
+.landing-actions{animation:landing-rise .7s .28s both}
+.landing-trust{animation:landing-rise .7s .38s both}
+.landing-feature-card{transform:translateY(0);will-change:transform}
+.landing-feature-card:hover .feature-icon{transform:rotate(-7deg) scale(1.08);background:#e1ecdf}
+.feature-icon{transition:transform .25s ease,background .25s ease}
+.category-photo{transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}
+.category-photo:hover{transform:scale(1.025);filter:saturate(1.12)}
+.landing-category-grid{perspective:900px}
+.landing-cta{transition:box-shadow .35s}
+.landing-cta:hover{box-shadow:0 24px 65px #174b392b}
+.landing-whatsapp svg{transition:transform .25s}
+.landing-whatsapp:hover svg{transform:scale(1.16) rotate(-8deg)}
+@keyframes landing-kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate3d(-1.2%,.8%,0)}}
+@keyframes landing-glow{0%,100%{box-shadow:0 0 0 0 #c99b5200}50%{box-shadow:0 0 0 9px #c99b5212}}
+.landing-pill svg{animation:landing-glow 3s ease-in-out infinite;border-radius:50%}
+@supports (animation-timeline:view()){
+  .landing-feature-card{animation:landing-scroll-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  .landing-universe .universe-copy{animation:landing-scroll-left linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  .landing-category-grid{animation:landing-scroll-right linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+  .landing-cta .cta-content{animation:landing-scroll-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+}
+@keyframes landing-scroll-reveal{from{opacity:.15;transform:translateY(45px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes landing-scroll-left{from{opacity:.2;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
+@keyframes landing-scroll-right{from{opacity:.2;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){
+  html:has(.landing-page){scroll-behavior:auto}
+  .landing-page *, .landing-page *::before, .landing-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}
+}
