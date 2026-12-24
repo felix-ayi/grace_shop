@@ -44,6 +44,13 @@ enum PaymentMethod {
   FLOOZ
 }
 
+enum MobilePaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
 enum RefundStatus {
   PENDING
   COMPLETED
@@ -130,6 +137,7 @@ model User {
   stockReceipts          StockReceipt[]
   inventorySessions      InventorySession[]
   sales                  Sale[]
+  mobilePaymentIntents   MobilePaymentIntent[]
   refunds                Refund[]
   expenses               Expense[]
   cashSessionsOpened     CashSession[]        @relation("CashSessionOpenedBy")
@@ -390,6 +398,28 @@ model Payment {
 
   @@index([method, createdAt(sort: Desc)])
   @@index([saleId])
+}
+
+
+model MobilePaymentIntent {
+  id               String              @id @default(uuid()) @db.Uuid
+  identifier       String              @unique @db.VarChar(80)
+  txReference      String?             @unique @db.VarChar(120)
+  cashierId        String              @db.Uuid
+  method           PaymentMethod
+  amount           Decimal             @db.Decimal(14, 0)
+  phoneNumber      String              @db.VarChar(32)
+  checkoutPayload  Json                @db.JsonB
+  status           MobilePaymentStatus @default(PENDING)
+  paymentReference String?             @db.VarChar(120)
+  completedSaleId  String?             @unique @db.Uuid
+  expiresAt        DateTime            @db.Timestamptz(3)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
+  cashier          User                @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+
+  @@index([cashierId, status, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
 }
 
 model Refund {
