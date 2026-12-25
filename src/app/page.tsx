@@ -49,7 +49,12 @@ export default function Home() {
           </div>
           <div className="landing-trust"><span><BadgeCheck size={17} /> Données centralisées</span><span><LockKeyhole size={16} /> Accès sécurisé</span></div>
         </div>
-        <div className="landing-hero-visual" role="img" aria-label="Vue chaleureuse d’une boutique de boissons, parfums et produits divers">
+        <div className="landing-hero-visual" role="img" aria-label="Présentation animée des boissons, parfums et produits divers de LA GRÂCE SHOP">
+          <div className="hero-slideshow" aria-hidden="true">
+            <span className="hero-slide hero-slide-shop" />
+            <span className="hero-slide hero-slide-beverages" />
+            <span className="hero-slide hero-slide-perfumes" />
+          </div>
           <div className="hero-image-overlay" />
           <div className="hero-floating-card hero-card-top"><span className="hero-card-icon"><PackageCheck size={18} /></span><span><strong>Stock organisé</strong><small>Gardez le contrôle</small></span></div>
           <div className="hero-floating-card hero-card-bottom"><span className="hero-card-icon"><CreditCard size={18} /></span><span><strong>Ventes & encaissements</strong><small>Tout au même endroit</small></span></div>
