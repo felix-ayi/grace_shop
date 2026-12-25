@@ -19,9 +19,9 @@ Application web de gestion commerciale destinée à une seule boutique physique 
 | Catalogue | Produits, catégories, recherche, archivage, historique des prix |
 | Stock | Entrées sans fournisseur, coût moyen pondéré, ajustements, pertes, produits endommagés et alertes |
 | Inventaire | Comptage physique groupé, comparaison théorique/réel, écarts tracés et corrections atomiques |
-| Caisse / ventes | Panier, validation transactionnelle, contrôle du stock, paiements espèces/TMoney/Flooz et paiements mixtes |
+| Caisse / ventes | Panier, validation transactionnelle, contrôle du stock, paiements en espèces |
 | Reçus | Numérotation séquentielle, reçu consultable, impression thermique et impression vers PDF depuis le navigateur |
-| Retours | Demande de remboursement, approbation par responsable, moyen de remboursement enregistré et remise en stock |
+| Retours | Demande de remboursement, approbation par responsable, remboursement en espèces et remise en stock |
 | Dépenses | Catégories, libellé, date, montant et moyen de paiement |
 | Caisse journalière | Ouverture/fermeture de session, fond initial, espèces théoriques et comptage |
 | Clôture journalière | Consolidation des ventes, paiements, dépenses et remboursements ; écart et correction motivée verrouillée |
@@ -33,7 +33,7 @@ Application web de gestion commerciale destinée à une seule boutique physique 
 | PWA | Installation possible, ressources publiques mises en cache et écran hors connexion |
 | Exploitation | Sauvegarde et restauration PostgreSQL |
 
-Les paiements TMoney et Flooz sont enregistrés comme moyens de paiement déclarés par le caissier ; aucune connexion directe à une API de paiement mobile n'est incluse. Le mode hors connexion ne permet pas d'enregistrer une vente : les données privées et les API ne sont pas mises en cache.
+Le mode hors connexion ne permet pas d'enregistrer une vente : les données privées et les API ne sont pas mises en cache.
 
 ## Stack technique
 
@@ -181,7 +181,6 @@ Le workflow GitHub Actions exécute ces contrôles sur PostgreSQL 18, puis déma
 - L'upload d'images de produits local/S3 n'est pas encore intégré ; le catalogue conserve une URL d'image.
 - Les rapports sont exportés en CSV compatible Excel, pas encore en classeur XLSX natif.
 - L'impression PDF repose sur la fonction d'impression du navigateur ; aucune génération PDF serveur n'est configurée.
-- TMoney et Flooz sont des moyens de paiement saisis par le caissier, sans intégration de paiement externe.
 - Le service hors connexion affiche une page de secours ; aucune vente hors ligne n'est enregistrée ou synchronisée.
 - Les tests E2E Playwright, les tests de concurrence prolongés et les essais de restauration sur environnement isolé restent à compléter.
 - Le déploiement public, le nom de domaine, HTTPS, la stratégie de sauvegarde externalisée et la supervision ne sont pas configurés.

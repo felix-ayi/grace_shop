@@ -49,7 +49,7 @@ export default function Home() {
           </div>
           <div className="landing-trust"><span><BadgeCheck size={17} /> Données centralisées</span><span><LockKeyhole size={16} /> Accès sécurisé</span></div>
         </div>
-        <div className="landing-hero-visual" role="img" aria-label="Vue chaleureuse d'une boutique bien organisée">
+        <div className="landing-hero-visual" role="img" aria-label="Vue chaleureuse d’une boutique de boissons, parfums et produits divers">
           <div className="hero-image-overlay" />
           <div className="hero-floating-card hero-card-top"><span className="hero-card-icon"><PackageCheck size={18} /></span><span><strong>Stock organisé</strong><small>Gardez le contrôle</small></span></div>
           <div className="hero-floating-card hero-card-bottom"><span className="hero-card-icon"><CreditCard size={18} /></span><span><strong>Ventes & encaissements</strong><small>Tout au même endroit</small></span></div>
@@ -81,8 +81,8 @@ export default function Home() {
           <Link className="landing-text-link" href="/login">Entrer dans mon espace <ArrowRight size={17} /></Link>
         </div>
         <div className="landing-category-grid">
-          <div className="category-photo category-photo-large" role="img" aria-label="Rayons de produits frais dans une épicerie" />
-          <div className="category-photo category-photo-small" role="img" aria-label="Produits de consommation présentés en boutique" />
+          <div className="category-photo category-photo-large" role="img" aria-label="Rayon de boissons et bouteilles présentées dans une boutique" />
+          <div className="category-photo category-photo-small" role="img" aria-label="Parfums et produits cosmétiques présentés en boutique" />
           <div className="category-note"><Store size={20} /><span><strong>LA GRÂCE SHOP</strong><small>Votre commerce, au cœur de Lomé</small></span></div>
         </div>
       </section>

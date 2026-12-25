@@ -10,7 +10,7 @@ export default function ExpensesClient({ initial, canCreate }: { initial: Data; 
   const [label,setLabel]=useState("");
   const [categoryId,setCategoryId]=useState(initial.categories[0]?.id ?? "");
   const [amount,setAmount]=useState("");
-  const [paymentMethod,setPaymentMethod]=useState<"CASH"|"TMONEY"|"FLOOZ">("CASH");
+  const [paymentMethod,setPaymentMethod]=useState<"CASH">("CASH");
   const [expenseDate,setExpenseDate]=useState(new Date().toISOString().slice(0,10));
   const [description,setDescription]=useState("");
   const [busy,setBusy]=useState(false);
@@ -33,7 +33,7 @@ export default function ExpensesClient({ initial, canCreate }: { initial: Data; 
         <label>Libellé<input required minLength={2} maxLength={180} value={label} onChange={e=>setLabel(e.target.value)} placeholder="Ex. Paiement de la facture d’électricité"/></label>
         <label>Catégorie<select required value={categoryId} onChange={e=>setCategoryId(e.target.value)}>{initial.categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Montant (FCFA)<input required inputMode="numeric" pattern="[0-9]+" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ex. 15000"/></label>
-        <label>Moyen de paiement<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value as typeof paymentMethod)}><option value="CASH">Espèces</option><option value="TMONEY">TMoney</option><option value="FLOOZ">Flooz</option></select></label>
+        <label>Moyen de paiement<input value="Espèces" readOnly /></label>
         <label>Date<input required type="date" value={expenseDate} onChange={e=>setExpenseDate(e.target.value)}/></label>
         <label className="expense-description">Description (facultative)<input maxLength={1000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Détails complémentaires"/></label>
         <button className="catalog-primary-button" disabled={busy||!categoryId}>{busy?"Enregistrement…":"Enregistrer la dépense"}</button>
@@ -41,7 +41,7 @@ export default function ExpensesClient({ initial, canCreate }: { initial: Data; 
     </section>:null}
     <section className="stock-table-panel"><div className="stock-panel-heading"><div><p className="eyebrow">Historique</p><h2>Dernières dépenses</h2></div><span>100 opérations récentes</span></div>
       <div className="stock-table-scroll"><table className="stock-table"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Montant</th><th>Paiement</th><th>Enregistré par</th></tr></thead><tbody>
-        {initial.expenses.map(e=><tr key={e.id}><td>{new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeZone:"Africa/Lome"}).format(new Date(e.expenseDate))}</td><td><strong>{e.label}</strong>{e.description?<small>{e.description}</small>:null}</td><td>{e.category}</td><td><strong>{formatXof(e.amount)}</strong></td><td>{e.paymentMethod==="CASH"?"Espèces":e.paymentMethod==="TMONEY"?"TMoney":"Flooz"}</td><td>{e.createdBy}</td></tr>)}
+        {initial.expenses.map(e=><tr key={e.id}><td>{new Intl.DateTimeFormat("fr-TG",{dateStyle:"medium",timeZone:"Africa/Lome"}).format(new Date(e.expenseDate))}</td><td><strong>{e.label}</strong>{e.description?<small>{e.description}</small>:null}</td><td>{e.category}</td><td><strong>{formatXof(e.amount)}</strong></td><td>{e.paymentMethod==="CASH"?"Espèces":"Ancien paiement mobile"}</td><td>{e.createdBy}</td></tr>)}
         {initial.expenses.length===0?<tr><td colSpan={6}>Aucune dépense enregistrée.</td></tr>:null}
       </tbody></table></div>
     </section>

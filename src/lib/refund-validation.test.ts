@@ -16,5 +16,7 @@ describe("refund validation", () => {
     expect(refundProcessSchema.safeParse({ refundId: base.saleId, decision: "APPROVE", paymentMethod: "CASH" }).success).toBe(true);
     expect(refundProcessSchema.safeParse({ refundId: base.saleId, decision: "APPROVE" }).success).toBe(false);
     expect(refundProcessSchema.safeParse({ refundId: base.saleId, decision: "REJECT" }).success).toBe(true);
+    expect(refundProcessSchema.safeParse({ refundId: base.saleId, decision: "APPROVE", paymentMethod: "TMONEY" }).success).toBe(false);
+    expect(refundProcessSchema.safeParse({ refundId: base.saleId, decision: "APPROVE", paymentMethod: "FLOOZ" }).success).toBe(false);
   });
 });

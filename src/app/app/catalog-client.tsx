@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   Archive,
-  Barcode,
   Boxes,
   CircleAlert,
   Grid2X2,
@@ -119,7 +118,7 @@ export default function CatalogClient(initial: InitialData) {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Nom, référence ou code-barres"
+            placeholder="Nom ou référence"
           />
         </label>
 
@@ -255,7 +254,6 @@ async function archiveProduct(product: CatalogProduct): Promise<void> {
     body: JSON.stringify({
       name: product.name,
       reference: product.reference,
-      barcode: product.barcode,
       description: product.description ?? "",
       imageUrl: product.imageUrl ?? "",
       purchasePrice: product.purchasePrice,
@@ -317,14 +315,7 @@ function ProductCard({
             <Tags size={12} aria-hidden="true" />
             {product.category.name}
           </span>
-          {product.barcode ? (
-            <span className="catalog-reference" title={product.barcode}>
-              <Barcode size={12} aria-hidden="true" />
-              {product.barcode}
-            </span>
-          ) : (
-            <span className="catalog-reference">Réf. {product.reference}</span>
-          )}
+          <span className="catalog-reference">Réf. {product.reference}</span>
         </div>
         <h2>{product.name}</h2>
         <p className="catalog-description">
@@ -395,7 +386,6 @@ function ProductDialog({
     const payload = {
       name: String(form.get("name") ?? ""),
       reference: String(form.get("reference") ?? ""),
-      barcode: String(form.get("barcode") ?? ""),
       description: String(form.get("description") ?? ""),
       imageUrl: String(form.get("imageUrl") ?? ""),
       purchasePrice: String(form.get("purchasePrice") ?? "0"),
@@ -444,10 +434,6 @@ function ProductDialog({
           <label>
             Référence
             <input name="reference" defaultValue={product?.reference ?? ""} required maxLength={80} />
-          </label>
-          <label>
-            Code-barres
-            <input name="barcode" defaultValue={product?.barcode ?? ""} maxLength={80} />
           </label>
           <label>
             Catégorie

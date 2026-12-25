@@ -13,5 +13,9 @@ describe("expense validation", () => {
     expect(expenseSchema.safeParse({ ...base, amount: "0" }).success).toBe(false);
     expect(expenseSchema.safeParse({ ...base, amount: "12.5" }).success).toBe(false);
   });
+  it("rejects mobile-money payment methods", () => {
+    expect(expenseSchema.safeParse({ ...base, paymentMethod: "TMONEY" }).success).toBe(false);
+    expect(expenseSchema.safeParse({ ...base, paymentMethod: "FLOOZ" }).success).toBe(false);
+  });
   it("rejects impossible dates", () => expect(expenseSchema.safeParse({ ...base, expenseDate: "2026-02-30" }).success).toBe(false));
 });

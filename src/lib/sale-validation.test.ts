@@ -21,10 +21,12 @@ describe("checkout validation", () => {
   it("rejects fractional XOF payment amounts", () => {
     expect(checkoutSchema.safeParse({ ...base, payments: [{ method: "CASH", amount: "2.5" }] }).success).toBe(false);
   });
-  it("accepts mixed payment methods", () => {
-    expect(checkoutSchema.safeParse({ ...base, payments: [
-      { method: "CASH", amount: "1000", cashReceived: "1000" },
-      { method: "TMONEY", amount: "1500" },
-    ] }).success).toBe(true);
+  it("rejects mobile money payment methods", () => {
+    for (const method of ["TMONEY", "FLOOZ"]) {
+      expect(checkoutSchema.safeParse({
+        ...base,
+        payments: [{ method, amount: "2500" }],
+      }).success).toBe(false);
+    }
   });
 });
